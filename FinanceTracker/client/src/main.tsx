@@ -1,4 +1,16 @@
 import React from 'react';
+
+// ── Stale-chunk / new-deployment guard ─────────────────────────────────────
+// Vite fires 'vite:preloadError' when a lazily-imported chunk can't be
+// fetched (e.g. after Vercel redeploys and old hashed filenames are gone).
+// We do ONE silent hard-reload so the browser picks up fresh assets.
+window.addEventListener('vite:preloadError', () => {
+  const reloaded = sessionStorage.getItem('chunk-reload');
+  if (!reloaded) {
+    sessionStorage.setItem('chunk-reload', '1');
+    window.location.reload();
+  }
+});
 import ReactDOM from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';

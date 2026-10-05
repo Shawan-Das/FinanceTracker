@@ -8,28 +8,51 @@ interface Props {
 interface State {
   hasError: boolean;
   error: Error | null;
+  isChunkError: boolean;
 }
 
 export default class ErrorBoundary extends React.Component<Props, State> {
   constructor(props: Props) {
     super(props);
-    this.state = { hasError: false, error: null };
+    this.state = { hasError: false, error: null, isChunkError: false };
+  }
+
+  /** Detects Vite stale-chunk errors that occur after a new Vercel deployment. */
+  static isChunkLoadError(error: Error): boolean {
+    const msg = error?.message ?? '';
+    return (
+      msg.includes('Failed to fetch dynamically imported module') ||
+      msg.includes('Importing a module script failed') ||
+      msg.includes('error loading dynamically imported module')
+    );
   }
 
   static getDerivedStateFromError(error: Error): State {
-    return { hasError: true, error };
+    const isChunkError = ErrorBoundary.isChunkLoadError(error);
+    return { hasError: true, error, isChunkError };
   }
 
   componentDidCatch(error: Error, errorInfo: React.ErrorInfo) {
     console.error('ErrorBoundary caught an error:', error, errorInfo);
+
+    // Auto-reload once on stale chunk errors (new Vercel deployment)
+    if (ErrorBoundary.isChunkLoadError(error)) {
+      const reloaded = sessionStorage.getItem('chunk-reload');
+      if (!reloaded) {
+        sessionStorage.setItem('chunk-reload', '1');
+        window.location.reload();
+      }
+    }
   }
 
   handleReset = () => {
-    this.setState({ hasError: false, error: null });
+    sessionStorage.removeItem('chunk-reload');
+    this.setState({ hasError: false, error: null, isChunkError: false });
   };
 
   handleGoHome = () => {
-    this.setState({ hasError: false, error: null });
+    sessionStorage.removeItem('chunk-reload');
+    this.setState({ hasError: false, error: null, isChunkError: false });
     window.location.href = '/';
   };
 
