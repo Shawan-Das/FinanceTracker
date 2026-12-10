@@ -44,7 +44,15 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
               <Toaster
                 position="top-right"
                 toastOptions={{
-                  className: 'dark:bg-zinc-800 dark:text-zinc-100 dark:border dark:border-zinc-700 shadow-lg font-medium text-sm rounded-xl',
+                  className: 'shadow-lg font-medium text-sm',
+                  // react-hot-toast sets background/color inline, so dark: classes never
+                  // applied and toasts stayed white in dark mode. Use theme tokens instead.
+                  style: {
+                    background: 'rgb(var(--surface))',
+                    color: 'rgb(var(--fg))',
+                    border: '1px solid rgb(var(--line))',
+                    borderRadius: '12px',
+                  },
                 }}
               />
             </ThemeProvider>

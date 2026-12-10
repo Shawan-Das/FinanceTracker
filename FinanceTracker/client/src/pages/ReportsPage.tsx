@@ -343,11 +343,11 @@ export default function ReportsPage() {
                         <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg sm:rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center flex-shrink-0">
                           <Wallet size={15} className="text-slate-600 dark:text-slate-400" />
                         </div>
-                        <span className="text-[9px] sm:text-[10px] font-bold text-slate-400 uppercase tracking-wider truncate">Cash in Accounts</span>
+                        <span className="text-[10px] sm:text-[10px] font-bold text-slate-400 uppercase tracking-wider truncate">Cash in Accounts</span>
                       </div>
                       <p className="text-base sm:text-2xl font-extrabold text-slate-900 dark:text-white truncate">{formatCurrency(position.totalCash)}</p>
                     </div>
-                    <span className="text-[9px] sm:text-[10px] text-slate-400 mt-1 truncate">Liquid balances across accounts</span>
+                    <span className="text-[10px] sm:text-[10px] text-slate-400 mt-1 truncate">Liquid balances across accounts</span>
                   </div>
 
                   <div className="stat-card p-3 sm:p-5 flex flex-col justify-between">
@@ -356,11 +356,11 @@ export default function ReportsPage() {
                         <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg sm:rounded-xl bg-emerald-100/60 dark:bg-emerald-950/40 flex items-center justify-center flex-shrink-0">
                           <ArrowUpRight size={15} className="text-emerald-600 dark:text-emerald-400" />
                         </div>
-                        <span className="text-[9px] sm:text-[10px] font-bold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider truncate">Receivables</span>
+                        <span className="text-[10px] sm:text-[10px] font-bold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider truncate">Receivables</span>
                       </div>
                       <p className="text-base sm:text-2xl font-extrabold text-emerald-600 dark:text-emerald-400 truncate">+{formatCurrency(position.totalReceivable)}</p>
                     </div>
-                    <span className="text-[9px] sm:text-[10px] text-slate-400 mt-1 truncate">Owed to you by others</span>
+                    <span className="text-[10px] sm:text-[10px] text-slate-400 mt-1 truncate">Owed to you by others</span>
                   </div>
 
                   <div className="stat-card p-3 sm:p-5 flex flex-col justify-between">
@@ -369,11 +369,11 @@ export default function ReportsPage() {
                         <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg sm:rounded-xl bg-rose-100/60 dark:bg-rose-950/40 flex items-center justify-center flex-shrink-0">
                           <ArrowDownRight size={15} className="text-rose-600 dark:text-rose-400" />
                         </div>
-                        <span className="text-[9px] sm:text-[10px] font-bold text-rose-600 dark:text-rose-400 uppercase tracking-wider truncate">Payables</span>
+                        <span className="text-[10px] sm:text-[10px] font-bold text-rose-600 dark:text-rose-400 uppercase tracking-wider truncate">Payables</span>
                       </div>
                       <p className="text-base sm:text-2xl font-extrabold text-rose-600 dark:text-rose-400 truncate">-{formatCurrency(position.totalPayable)}</p>
                     </div>
-                    <span className="text-[9px] sm:text-[10px] text-slate-400 mt-1 truncate">Owed by you to others</span>
+                    <span className="text-[10px] sm:text-[10px] text-slate-400 mt-1 truncate">Owed by you to others</span>
                   </div>
 
                   <div className="stat-card p-3 sm:p-5 flex flex-col justify-between border-brand-300/50 dark:border-brand-800/50">
@@ -382,13 +382,13 @@ export default function ReportsPage() {
                         <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg sm:rounded-xl bg-brand-100/60 dark:bg-brand-950/40 flex items-center justify-center flex-shrink-0">
                           <TrendingUp size={15} className="text-brand-600 dark:text-brand-400" />
                         </div>
-                        <span className="text-[9px] sm:text-[10px] font-bold text-brand-600 dark:text-brand-400 uppercase tracking-wider truncate">Net Wealth</span>
+                        <span className="text-[10px] sm:text-[10px] font-bold text-brand-600 dark:text-brand-400 uppercase tracking-wider truncate">Net Wealth</span>
                       </div>
                       <p className={`text-base sm:text-2xl font-extrabold truncate ${position.netPosition >= 0 ? 'text-slate-900 dark:text-white' : 'text-rose-600 dark:text-rose-400'}`}>
                         {formatCurrency(position.netPosition)}
                       </p>
                     </div>
-                    <span className="text-[9px] sm:text-[10px] text-slate-400 mt-1 truncate">Cash + Rec − Pay</span>
+                    <span className="text-[10px] sm:text-[10px] text-slate-400 mt-1 truncate">Cash + Rec − Pay</span>
                   </div>
                 </div>
 
@@ -408,7 +408,7 @@ export default function ReportsPage() {
                         <ArrowUpRight size={17} className="text-brand-600 dark:text-brand-400" />
                       </div>
                       <div>
-                        <p className="text-[9px] sm:text-[10px] font-bold text-slate-400 uppercase tracking-wider">Total Active Lent</p>
+                        <p className="text-[10px] sm:text-[10px] font-bold text-slate-400 uppercase tracking-wider">Total Active Lent</p>
                         <p className="text-base sm:text-lg font-extrabold text-brand-600 dark:text-brand-400">{formatCurrency(position.loanSummary.totalLent)}</p>
                       </div>
                     </div>
@@ -417,7 +417,7 @@ export default function ReportsPage() {
                         <ArrowDownRight size={17} className="text-amber-600 dark:text-amber-400" />
                       </div>
                       <div>
-                        <p className="text-[9px] sm:text-[10px] font-bold text-slate-400 uppercase tracking-wider">Total Active Borrowed</p>
+                        <p className="text-[10px] sm:text-[10px] font-bold text-slate-400 uppercase tracking-wider">Total Active Borrowed</p>
                         <p className="text-base sm:text-lg font-extrabold text-amber-600 dark:text-amber-400">{formatCurrency(position.loanSummary.totalBorrowed)}</p>
                       </div>
                     </div>
@@ -1189,19 +1189,19 @@ export default function ReportsPage() {
                 </div>
                 <div className="grid grid-cols-3 gap-2 pt-3 border-t border-slate-100 dark:border-slate-800">
                   <div className="text-center p-2 rounded-lg bg-emerald-50/60 dark:bg-emerald-950/20">
-                    <span className="text-[9px] font-bold text-slate-400 uppercase tracking-wider block">Total Debit</span>
+                    <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Total Debit</span>
                     <span className="text-xs sm:text-sm font-extrabold text-emerald-600 dark:text-emerald-400 font-mono">
                       {formatCurrency(accountStatement.transactions?.reduce((s: number, t: any) => s + toNum(t.debit), 0) || 0)}
                     </span>
                   </div>
                   <div className="text-center p-2 rounded-lg bg-rose-50/60 dark:bg-rose-950/20">
-                    <span className="text-[9px] font-bold text-slate-400 uppercase tracking-wider block">Total Credit</span>
+                    <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Total Credit</span>
                     <span className="text-xs sm:text-sm font-extrabold text-rose-600 dark:text-rose-400 font-mono">
                       {formatCurrency(accountStatement.transactions?.reduce((s: number, t: any) => s + toNum(t.credit), 0) || 0)}
                     </span>
                   </div>
                   <div className="text-center p-2 rounded-lg bg-slate-100/60 dark:bg-slate-800/40">
-                    <span className="text-[9px] font-bold text-slate-400 uppercase tracking-wider block">Closing Bal.</span>
+                    <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Closing Bal.</span>
                     <span className={`text-xs sm:text-sm font-black font-mono ${accountStatement.closingBalance >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`}>
                       {formatCurrency(Math.abs(accountStatement.closingBalance))} {accountStatement.closingBalance >= 0 ? 'Dr' : 'Cr'}
                     </span>
@@ -1358,21 +1358,21 @@ export default function ReportsPage() {
                   </div>
                   <div className="grid grid-cols-3 gap-2 pt-3 border-t border-slate-100 dark:border-slate-800">
                     <div className="text-center p-2 rounded-lg bg-emerald-50/60 dark:bg-emerald-950/20">
-                      <span className="text-[9px] font-bold text-slate-400 uppercase tracking-wider block">You gave them</span>
+                      <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">You gave them</span>
                       <span className="text-xs sm:text-sm font-extrabold text-emerald-600 dark:text-emerald-400 font-mono">
                         {formatCurrency(personStatement.transactions?.reduce((s: number, t: any) => s + toNum(t.debit), 0) || 0)}
                       </span>
-                      <span className="text-[9px] text-slate-400">Lent + repaid to them</span>
+                      <span className="text-[10px] text-slate-400">Lent + repaid to them</span>
                     </div>
                     <div className="text-center p-2 rounded-lg bg-rose-50/60 dark:bg-rose-950/20">
-                      <span className="text-[9px] font-bold text-slate-400 uppercase tracking-wider block">They gave you</span>
+                      <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">They gave you</span>
                       <span className="text-xs sm:text-sm font-extrabold text-rose-600 dark:text-rose-400 font-mono">
                         {formatCurrency(personStatement.transactions?.reduce((s: number, t: any) => s + toNum(t.credit), 0) || 0)}
                       </span>
-                      <span className="text-[9px] text-slate-400">Borrowed + repaid by them</span>
+                      <span className="text-[10px] text-slate-400">Borrowed + repaid by them</span>
                     </div>
                     <div className="text-center p-2 rounded-lg bg-slate-100/60 dark:bg-slate-800/40">
-                      <span className="text-[9px] font-bold text-slate-400 uppercase tracking-wider block">Net Position</span>
+                      <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Net Position</span>
                       {(() => {
                         const theyOweYou = toNum(personStatement.balance?.amount_they_owe_you);
                         const youOweThem = toNum(personStatement.balance?.amount_you_owe_them);
@@ -1382,7 +1382,7 @@ export default function ReportsPage() {
                               <span className="text-xs sm:text-sm font-extrabold font-mono text-emerald-600 dark:text-emerald-400">
                                 {formatCurrency(theyOweYou)}
                               </span>
-                              <span className="text-[9px] text-emerald-600 dark:text-emerald-400 block">they owe you</span>
+                              <span className="text-[10px] text-emerald-600 dark:text-emerald-400 block">they owe you</span>
                             </>
                           );
                         } else if (youOweThem > 0) {
@@ -1391,7 +1391,7 @@ export default function ReportsPage() {
                               <span className="text-xs sm:text-sm font-extrabold font-mono text-rose-600 dark:text-rose-400">
                                 {formatCurrency(youOweThem)}
                               </span>
-                              <span className="text-[9px] text-rose-600 dark:text-rose-400 block">you owe them</span>
+                              <span className="text-[10px] text-rose-600 dark:text-rose-400 block">you owe them</span>
                             </>
                           );
                         } else {
@@ -1504,7 +1504,7 @@ export default function ReportsPage() {
                                       <span className={isDr ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}>
                                         {formatCurrency(Math.abs(bal))}
                                       </span>
-                                      <span className={`text-[9px] ml-1 ${isDr ? 'text-emerald-500' : 'text-rose-500'}`}>
+                                      <span className={`text-[10px] ml-1 ${isDr ? 'text-emerald-500' : 'text-rose-500'}`}>
                                         {isDr ? 'they owe' : 'you owe'}
                                       </span>
                                     </>

@@ -373,11 +373,11 @@ export default function LoansPage() {
                   <ArrowUpRight size={18} className="hidden sm:block" />
                 </div>
                 <div className="min-w-0">
-                  <span className="text-[9px] sm:text-[10px] font-bold text-slate-400 uppercase tracking-wider block truncate">
+                  <span className="text-[10px] sm:text-[10px] font-bold text-slate-400 uppercase tracking-wider block truncate">
                     <span className="sm:hidden">Money Lent</span>
                     <span className="hidden sm:inline">Money Lent (Receivables)</span>
                   </span>
-                  <span className="text-[9px] sm:text-[10px] font-semibold text-emerald-600 dark:text-emerald-400 block truncate">
+                  <span className="text-[10px] sm:text-[10px] font-semibold text-emerald-600 dark:text-emerald-400 block truncate">
                     {metrics.lentRecoveryRate.toFixed(0)}% recovered
                   </span>
                 </div>
@@ -403,11 +403,11 @@ export default function LoansPage() {
                   <ArrowDownRight size={18} className="hidden sm:block" />
                 </div>
                 <div className="min-w-0">
-                  <span className="text-[9px] sm:text-[10px] font-bold text-slate-400 uppercase tracking-wider block truncate">
+                  <span className="text-[10px] sm:text-[10px] font-bold text-slate-400 uppercase tracking-wider block truncate">
                     <span className="sm:hidden">Borrowed</span>
                     <span className="hidden sm:inline">Money Borrowed (Payables)</span>
                   </span>
-                  <span className="text-[9px] sm:text-[10px] font-semibold text-rose-600 dark:text-rose-400 block truncate">
+                  <span className="text-[10px] sm:text-[10px] font-semibold text-rose-600 dark:text-rose-400 block truncate">
                     {metrics.borrowedPayRate.toFixed(0)}% settled
                   </span>
                 </div>
@@ -439,12 +439,12 @@ export default function LoansPage() {
                   <Scale size={18} className="hidden sm:block" />
                 </div>
                 <div className="min-w-0">
-                  <span className="text-[9px] sm:text-[10px] font-bold text-slate-400 uppercase tracking-wider block truncate">
+                  <span className="text-[10px] sm:text-[10px] font-bold text-slate-400 uppercase tracking-wider block truncate">
                     <span className="sm:hidden">Net Position</span>
                     <span className="hidden sm:inline">Net Lending Position</span>
                   </span>
                   <span
-                    className={`text-[9px] sm:text-[10px] font-semibold block truncate ${
+                    className={`text-[10px] sm:text-[10px] font-semibold block truncate ${
                       metrics.netPosition >= 0
                         ? 'text-emerald-600 dark:text-emerald-400'
                         : 'text-rose-600 dark:text-rose-400'
@@ -499,10 +499,10 @@ export default function LoansPage() {
                   )}
                 </div>
                 <div className="min-w-0">
-                  <span className="text-[9px] sm:text-[10px] font-bold text-slate-400 uppercase tracking-wider block truncate">
+                  <span className="text-[10px] sm:text-[10px] font-bold text-slate-400 uppercase tracking-wider block truncate">
                     Portfolio Health
                   </span>
-                  <span className="text-[9px] sm:text-[10px] font-semibold text-slate-500 dark:text-slate-400 block truncate">
+                  <span className="text-[10px] sm:text-[10px] font-semibold text-slate-500 dark:text-slate-400 block truncate">
                     {metrics.activeCount} Ongoing · {metrics.settledCount} Paid
                   </span>
                 </div>
@@ -574,7 +574,7 @@ export default function LoansPage() {
               }`}
             >
               <span>All Active</span>
-              <span className="text-[10px] font-extrabold px-1.5 py-0.2 rounded-full bg-slate-200 dark:bg-slate-700">
+              <span className="text-[10px] font-extrabold px-1.5 py-px rounded-full bg-slate-200 dark:bg-slate-700">
                 {metrics.activeCount}
               </span>
             </button>
@@ -614,7 +614,7 @@ export default function LoansPage() {
               <AlertTriangle size={13} className={metrics.overdueCount > 0 ? 'text-rose-500' : 'text-slate-400'} />
               <span>Overdue</span>
               {metrics.overdueCount > 0 && (
-                <span className="text-[10px] font-extrabold px-1.5 py-0.2 rounded-full bg-rose-100 text-rose-600 dark:bg-rose-950 dark:text-rose-300">
+                <span className="text-[10px] font-extrabold px-1.5 py-px rounded-full bg-rose-100 text-rose-600 dark:bg-rose-950 dark:text-rose-300">
                   {metrics.overdueCount}
                 </span>
               )}
@@ -630,39 +630,49 @@ export default function LoansPage() {
             >
               <CheckCircle2 size={13} className="text-emerald-500" />
               <span><span className="sm:hidden">Settled</span><span className="hidden sm:inline">Settled / Paid</span></span>
-              <span className="text-[10px] font-extrabold px-1.5 py-0.2 rounded-full bg-slate-200 dark:bg-slate-700">
+              <span className="text-[10px] font-extrabold px-1.5 py-px rounded-full bg-slate-200 dark:bg-slate-700">
                 {metrics.settledCount}
               </span>
             </button>
           </div>
 
           {/* Search Bar & Sorting (Inline & tidy on mobile) */}
-          <div className="flex items-center gap-2 w-full lg:w-auto">
-            <div className="relative flex-1 sm:w-64">
-              <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+          <div className="flex items-center gap-2 w-full min-w-0 lg:w-auto">
+            <div className="relative flex-1 min-w-0 lg:w-64 lg:flex-none">
+              <Search
+                size={15}
+                className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
+              />
               <input
-                type="text"
-                placeholder="Search contact, note, or amount..."
+                type="search"
+                inputMode="search"
+                placeholder="Search loans…"
+                aria-label="Search by contact, note, or amount"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="input pl-8.5 py-1.5 text-xs w-full"
+                className="input h-10 pl-9 pr-9 py-0 text-sm w-full [&::-webkit-search-cancel-button]:hidden"
               />
               {searchQuery && (
                 <button
                   onClick={() => setSearchQuery('')}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
+                  className="absolute right-1.5 top-1/2 -translate-y-1/2 icon-btn w-7 h-7"
+                  aria-label="Clear search"
                 >
-                  <X size={13} />
+                  <X size={14} />
                 </button>
               )}
             </div>
 
-            <div className="flex items-center gap-1.5 flex-shrink-0">
-              <SlidersHorizontal size={14} className="text-slate-400 hidden sm:block" />
+            <div className="relative flex items-center flex-shrink-0">
+              <SlidersHorizontal
+                size={14}
+                className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
+              />
               <select
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value as any)}
-                className="input py-1.5 px-2 text-xs font-semibold max-w-[125px] sm:max-w-none"
+                aria-label="Sort loans"
+                className="input h-10 py-0 pl-8 pr-8 text-sm font-semibold w-[8.5rem] sm:w-auto"
               >
                 <option value="remaining">Balance</option>
                 <option value="due_date">Due Date</option>
@@ -718,7 +728,7 @@ export default function LoansPage() {
                             </h3>
                             <div className="flex items-center gap-1 mt-0.5">
                               <span
-                                className={`text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.2 rounded flex items-center gap-0.5 ${
+                                className={`text-[10px] font-bold uppercase tracking-wider px-1.5 py-px rounded flex items-center gap-0.5 ${
                                   isLent
                                     ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/80 dark:text-emerald-300'
                                     : 'bg-rose-50 text-rose-700 dark:bg-rose-950/80 dark:text-rose-300'
@@ -728,7 +738,7 @@ export default function LoansPage() {
                               </span>
 
                               {isOverdue && (
-                                <span className="text-[9px] font-bold uppercase px-1 py-0.2 rounded bg-rose-100 text-rose-600 dark:bg-rose-950 dark:text-rose-300 flex items-center gap-0.5">
+                                <span className="text-[10px] font-bold uppercase px-1 py-px rounded bg-rose-100 text-rose-600 dark:bg-rose-950 dark:text-rose-300 flex items-center gap-0.5">
                                   <AlertTriangle size={8} /> Overdue
                                 </span>
                               )}
@@ -749,7 +759,7 @@ export default function LoansPage() {
                       {/* Hero Remaining Outstanding Balance */}
                       <div className="p-2.5 rounded-xl bg-slate-50/90 dark:bg-slate-900/60 border border-slate-200/60 dark:border-slate-800/80">
                         <div className="flex items-baseline justify-between">
-                          <span className="text-[9px] uppercase font-bold text-slate-400 tracking-wider">
+                          <span className="text-[10px] uppercase font-bold text-slate-400 tracking-wider">
                             Remaining
                           </span>
                           <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400 font-mono">
@@ -766,7 +776,7 @@ export default function LoansPage() {
 
                         {/* Thin Progress Bar */}
                         <div className="mt-2">
-                          <div className="flex items-center justify-between text-[9px] text-slate-400 font-semibold mb-1">
+                          <div className="flex items-center justify-between text-[10px] text-slate-400 font-semibold mb-1">
                             <span>Repaid {formatCurrency(repaid)}</span>
                             <span className="font-mono">{progress.toFixed(0)}%</span>
                           </div>
@@ -790,7 +800,7 @@ export default function LoansPage() {
 
                         {dueStatus && (
                           <span
-                            className={`font-semibold px-1.5 py-0.5 rounded text-[9px] flex-shrink-0 ${
+                            className={`font-semibold px-1.5 py-0.5 rounded text-[10px] flex-shrink-0 ${
                               dueStatus.isOverdue
                                 ? 'bg-rose-100 text-rose-600 dark:bg-rose-950 dark:text-rose-300'
                                 : dueStatus.isSoon
@@ -897,10 +907,10 @@ export default function LoansPage() {
                               {loan.person_name || 'Unknown Contact'}
                             </p>
                             <div className="flex items-center gap-1.5 mt-0.5">
-                              <span className={`badge text-[9px] ${isLent ? 'badge-success' : 'badge-brand'}`}>
+                              <span className={`badge text-[10px] ${isLent ? 'badge-success' : 'badge-brand'}`}>
                                 {isLent ? 'Lent' : 'Borrowed'}
                               </span>
-                              <span className="badge badge-success text-[9px] font-bold">PAID</span>
+                              <span className="badge badge-success text-[10px] font-bold">PAID</span>
                             </div>
                           </div>
                         </div>

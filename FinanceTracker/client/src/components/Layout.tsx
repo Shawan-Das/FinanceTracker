@@ -15,13 +15,12 @@ import {
   X,
   TrendingUp,
   Search,
-  PlusCircle,
-  AlertCircle,
-  ChevronRight,
-  ShieldCheck,
+  Plus,
+  Bell,
   MoreHorizontal,
   Keyboard,
   Trash2,
+  type LucideIcon,
 } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
@@ -30,35 +29,96 @@ import GlobalSearchModal from './GlobalSearchModal';
 import QuickTransactionModal from './QuickTransactionModal';
 import KeyboardShortcutsModal from './KeyboardShortcutsModal';
 
-const navItems = [
-  { to: '/', icon: LayoutDashboard, label: 'Dashboard' },
-  { to: '/transactions', icon: ArrowLeftRight, label: 'Transactions' },
+interface NavItem {
+  to: string;
+  icon: LucideIcon;
+  label: string;
+}
+
+const navGroups: { title: string; items: NavItem[] }[] = [
+  {
+    title: 'Overview',
+    items: [
+      { to: '/', icon: LayoutDashboard, label: 'Dashboard' },
+      { to: '/reports', icon: BarChart3, label: 'Reports' },
+    ],
+  },
+  {
+    title: 'Ledger',
+    items: [
+      { to: '/transactions', icon: ArrowLeftRight, label: 'Transactions' },
+      { to: '/accounts', icon: Wallet, label: 'Accounts' },
+      { to: '/categories', icon: Tag, label: 'Categories' },
+    ],
+  },
+  {
+    title: 'Lending',
+    items: [
+      { to: '/people', icon: Users, label: 'People' },
+      { to: '/loans', icon: CreditCard, label: 'Loans' },
+    ],
+  },
+  {
+    title: 'System',
+    items: [
+      { to: '/trash', icon: Trash2, label: 'Recycle Bin' },
+      { to: '/settings', icon: Settings, label: 'Settings' },
+    ],
+  },
+];
+
+const allNavItems = navGroups.flatMap((g) => g.items);
+
+// Pages reachable from the mobile "More" sheet (everything not in the tab bar).
+const moreItems: NavItem[] = [
   { to: '/accounts', icon: Wallet, label: 'Accounts' },
   { to: '/people', icon: Users, label: 'People' },
   { to: '/loans', icon: CreditCard, label: 'Loans' },
   { to: '/categories', icon: Tag, label: 'Categories' },
-  { to: '/reports', icon: BarChart3, label: 'Reports' },
   { to: '/trash', icon: Trash2, label: 'Recycle Bin' },
   { to: '/settings', icon: Settings, label: 'Settings' },
 ];
 
-// Bottom nav primary items (visible without "More")
-const bottomNavPrimary = [
-  { to: '/', icon: LayoutDashboard, label: 'Home', end: true },
-  { to: '/transactions', icon: ArrowLeftRight, label: 'Ledger', end: false },
-  // center slot is the Quick Add FAB
-  { to: '/reports', icon: BarChart3, label: 'Reports', end: false },
-  { to: '/loans', icon: CreditCard, label: 'Loans', end: false },
-];
+const isPathActive = (pathname: string, to: string) =>
+  to === '/' ? pathname === '/' : pathname.startsWith(to);
 
-// "More" sheet items
-const bottomNavMore = [
-  { to: '/accounts', icon: Wallet, label: 'Accounts' },
-  { to: '/people', icon: Users, label: 'People' },
-  { to: '/categories', icon: Tag, label: 'Categories' },
-  { to: '/trash', icon: Trash2, label: 'Recycle Bin' },
-  { to: '/settings', icon: Settings, label: 'Settings' },
-];
+function CountBadge({ count, tone }: { count: number; tone: 'rose' | 'slate' }) {
+  if (count <= 0) return null;
+  const tones = {
+    rose: 'bg-rose-500 text-white',
+    slate: 'bg-slate-200 text-slate-700 dark:bg-slate-700 dark:text-slate-200',
+  };
+  return (
+    <span
+      className={`min-w-[1.25rem] h-5 px-1.5 inline-flex items-center justify-center rounded-full text-[11px] font-semibold ${tones[tone]}`}
+    >
+      {count > 99 ? '99+' : count}
+    </span>
+  );
+}
+
+function BottomTab({ to, icon: Icon, label, end }: NavItem & { end?: boolean }) {
+  return (
+    <NavLink
+      to={to}
+      end={end}
+      className={({ isActive }) =>
+        `flex flex-col items-center justify-center gap-0.5 h-full text-[11px] font-medium transition-colors ${
+          isActive
+            ? 'text-brand-600 dark:text-brand-400'
+            : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
+        }`
+      }
+    >
+      {({ isActive }) => (
+        <>
+          <Icon size={20} strokeWidth={isActive ? 2.4 : 2} />
+          <span className={isActive ? 'font-semibold' : ''}>{label}</span>
+        </>
+      )}
+    </NavLink>
+  );
+}
 
 export default function Layout() {
   const { user, logout } = useAuth();
@@ -66,41 +126,53 @@ export default function Layout() {
   const location = useLocation();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
-  const [quickAddOpen, setQuickAddOpen] = useState(false); // #2: global quick add
-  const [moreSheetOpen, setMoreSheetOpen] = useState(false); // #9: more sheet
-  const [shortcutsOpen, setShortcutsOpen] = useState(false); // #21: keyboard shortcuts guide
+  const [quickAddOpen, setQuickAddOpen] = useState(false);
+  const [moreSheetOpen, setMoreSheetOpen] = useState(false);
+  const [shortcutsOpen, setShortcutsOpen] = useState(false);
 
-  // #10: Fetch overdue loans count for notification dot
+  // Overdue loans → badge on Loans nav item and the header bell
   const { data: loanSummary } = useQuery({
     queryKey: ['dashboard', 'loans'],
     queryFn: () => dashboardApi.loanSummary().then((r) => r.data.data),
     staleTime: 120_000,
   });
 
-  // Fetch trash counts for Recycle Bin badge
+  // Recycle Bin item count
   const { data: trashCounts } = useQuery({
     queryKey: ['trash', 'counts'],
     queryFn: () => trashApi.counts().then((r) => r.data.data),
     staleTime: 30_000,
   });
 
-  const overdueCount = (loanSummary as any[])?.filter((loan: any) => {
-    if (!loan.due_date) return false;
-    const due = new Date(loan.due_date);
-    due.setHours(0, 0, 0, 0);
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-    return due < today && loan.status !== 'SETTLED';
-  }).length ?? 0;
+  const overdueCount =
+    (loanSummary as any[])?.filter((loan: any) => {
+      if (!loan.due_date) return false;
+      const due = new Date(loan.due_date);
+      due.setHours(0, 0, 0, 0);
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      return due < today && loan.status !== 'SETTLED';
+    }).length ?? 0;
+
+  const trashTotal: number = trashCounts?.total ?? 0;
+
+  const badgeFor = (to: string) => {
+    if (to === '/loans') return <CountBadge count={overdueCount} tone="rose" />;
+    if (to === '/trash') return <CountBadge count={trashTotal} tone="slate" />;
+    return null;
+  };
 
   // Global keyboard shortcuts: Ctrl+K search, ? for guide, N for quick add
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      // Don't fire single-char shortcuts if focus is in an input / textarea
       const target = e.target as HTMLElement;
-      const inInput = target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable;
+      const inInput =
+        target.tagName === 'INPUT' ||
+        target.tagName === 'TEXTAREA' ||
+        target.tagName === 'SELECT' ||
+        target.isContentEditable;
 
-      if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
         setSearchOpen((prev) => !prev);
         return;
@@ -125,363 +197,288 @@ export default function Layout() {
     setMoreSheetOpen(false);
   }, [location.pathname]);
 
+  const pageTitle =
+    allNavItems.find((item) => isPathActive(location.pathname, item.to))?.label ?? 'Balqen';
+
+  useEffect(() => {
+    document.title = `${pageTitle} · Balqen`;
+  }, [pageTitle]);
+
+  const moreActive = moreItems.some((item) => isPathActive(location.pathname, item.to));
+
   const handleLogout = async () => {
     await logout();
     navigate('/login');
   };
 
-  const getPageTitle = () => {
-    const activeNav = navItems.find((item) =>
-      item.to === '/' ? location.pathname === '/' : location.pathname.startsWith(item.to)
-    );
-    return activeNav ? activeNav.label : 'Financial Portal';
-  };
+  const today = new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
 
   return (
-    <div className="min-h-screen flex bg-[#e9edf2] dark:bg-[#0b0f19] text-slate-900 dark:text-slate-100 antialiased selection:bg-brand-500 selection:text-white transition-colors duration-200">
-      {/* Mobile & Tablet Sidebar Backdrop */}
+    <div className="min-h-screen flex bg-canvas text-slate-900 dark:text-slate-100">
+      {/* Mobile sidebar backdrop */}
       {sidebarOpen && (
         <div
-          className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-40 lg:hidden transition-opacity"
+          className="fixed inset-0 bg-slate-950/50 backdrop-blur-sm z-[55] lg:hidden animate-in fade-in"
           onClick={() => setSidebarOpen(false)}
+          aria-hidden="true"
         />
       )}
 
-      {/* #9: Mobile "More" Sheet Backdrop */}
-      {moreSheetOpen && (
-        <div
-          className="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-40 lg:hidden"
-          onClick={() => setMoreSheetOpen(false)}
-        />
-      )}
-
-      {/* Sidebar */}
+      {/* ─── Sidebar ─── */}
       <aside
-        className={`fixed lg:sticky top-0 left-0 z-50 h-screen w-64 bg-[#dee5ee] dark:bg-[#111726] border-r border-[#cbd5e1] dark:border-slate-800/80
-                    flex flex-col justify-between transition-transform duration-300 ease-in-out lg:translate-x-0 shadow-sm
-                    ${sidebarOpen ? 'translate-x-0' : '-translate-x-full'}`}
+        className={`fixed lg:sticky top-0 left-0 z-[60] h-screen w-64 shrink-0 bg-panel border-r border-line
+                    flex flex-col transition-transform duration-300 ease-out lg:translate-x-0
+                    ${sidebarOpen ? 'translate-x-0 shadow-2xl' : '-translate-x-full'}`}
+        aria-label="Main navigation"
       >
-        {/* Sidebar Header */}
-        <div>
-          <div className="h-16 px-6 flex items-center justify-between border-b border-[#cbd5e1] dark:border-slate-800/60">
-            <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-brand-600 via-brand-500 to-emerald-400 flex items-center justify-center text-white shadow-md shadow-brand-500/25">
-                <TrendingUp size={20} strokeWidth={2.5} />
-              </div>
-              <div>
-                <h1 className="text-base font-bold tracking-tight text-slate-900 dark:text-white leading-tight">
-                  BALQEN
-                </h1>
-                <p className="text-[10px] uppercase font-semibold text-slate-500 dark:text-slate-500 tracking-wider">
-                  Finance &amp; Ledger
-                </p>
-              </div>
+        {/* Brand */}
+        <div className="h-16 px-5 flex items-center justify-between border-b border-line shrink-0">
+          <NavLink to="/" className="flex items-center gap-2.5 rounded-lg">
+            <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-brand-500 to-brand-700 flex items-center justify-center text-white shadow-sm shadow-brand-600/30">
+              <TrendingUp size={17} strokeWidth={2.5} />
             </div>
-            <button
-              onClick={() => setSidebarOpen(false)}
-              className="lg:hidden p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
-            >
-              <X size={20} />
-            </button>
-          </div>
-
-          {/* Quick Stats Pill */}
-          <div className="px-4 py-3 m-3 rounded-xl bg-[#e4ecf4] dark:bg-slate-900/60 border border-[#cbd5e1] dark:border-slate-800/60 flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <ShieldCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-500" />
-              <span className="text-xs font-semibold text-slate-700 dark:text-slate-300">Secure Session</span>
+            <div className="leading-none">
+              <p className="text-[15px] font-bold tracking-tight text-slate-900 dark:text-white">Balqen</p>
+              <p className="mt-1 text-[11px] font-medium text-slate-500">Finance &amp; Ledger</p>
             </div>
-            <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-400">
-              Active
-            </span>
-          </div>
-
-          {/* Nav Items */}
-          <nav className="p-3 space-y-1">
-            {navItems.map(({ to, icon: Icon, label }) => (
-              <NavLink
-                key={to}
-                to={to}
-                end={to === '/'}
-                className={({ isActive }) =>
-                  `flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all duration-150 group ${isActive
-                    ? 'bg-brand-600 text-white shadow-md shadow-brand-500/20 font-semibold'
-                    : 'text-slate-700 dark:text-slate-400 hover:bg-[#d0dbe7] dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-slate-100'
-                  }`
-                }
-              >
-                {({ isActive }) => (
-                  <>
-                    <div className="flex items-center gap-3">
-                      <Icon
-                        size={18}
-                        className={
-                          isActive
-                            ? 'text-white'
-                            : 'text-slate-500 dark:text-slate-500 group-hover:text-slate-800 dark:group-hover:text-slate-300 transition-colors'
-                        }
-                      />
-                      <span>{label}</span>
-                    </div>
-                    <div className="flex items-center gap-1.5">
-                      {to === '/trash' && trashCounts && trashCounts.total > 0 && (
-                        <span
-                          className={`px-1.5 py-0.5 rounded-full text-[10px] font-bold ${
-                            isActive
-                              ? 'bg-white/20 text-white'
-                              : 'bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300'
-                          }`}
-                        >
-                          {trashCounts.total}
-                        </span>
-                      )}
-                      {isActive && <ChevronRight size={14} className="opacity-70" />}
-                    </div>
-                  </>
-                )}
-              </NavLink>
-            ))}
-          </nav>
+          </NavLink>
+          <button
+            onClick={() => setSidebarOpen(false)}
+            className="lg:hidden icon-btn w-8 h-8"
+            aria-label="Close menu"
+          >
+            <X size={18} />
+          </button>
         </div>
 
-        {/* Sidebar Footer / User Profile */}
-        <div className="p-4 border-t border-[#cbd5e1] dark:border-slate-800/60 bg-[#dee5ee] dark:bg-slate-900/30">
-          <div className="flex items-center gap-3 mb-3 p-2 rounded-xl bg-[#f4f7fa] dark:bg-slate-900 border border-[#cbd5e1] dark:border-slate-800/60 shadow-sm">
-            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-brand-500 to-indigo-600 flex items-center justify-center text-white font-bold text-sm shadow-sm">
+        {/* Nav */}
+        <nav className="flex-1 overflow-y-auto scrollbar-none px-3 py-4 space-y-5">
+          {navGroups.map((group) => (
+            <div key={group.title}>
+              <p className="px-3 mb-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+                {group.title}
+              </p>
+              <div className="space-y-0.5">
+                {group.items.map(({ to, icon: Icon, label }) => (
+                  <NavLink
+                    key={to}
+                    to={to}
+                    end={to === '/'}
+                    className={({ isActive }) =>
+                      `relative flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
+                        isActive
+                          ? 'bg-brand-50 text-brand-700 dark:bg-brand-500/10 dark:text-brand-300'
+                          : 'text-slate-600 hover:bg-hover hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100'
+                      }`
+                    }
+                  >
+                    {({ isActive }) => (
+                      <>
+                        {isActive && (
+                          <span className="absolute -left-3 top-1.5 bottom-1.5 w-1 rounded-r-full bg-brand-600 dark:bg-brand-400" />
+                        )}
+                        <Icon
+                          size={18}
+                          strokeWidth={isActive ? 2.25 : 2}
+                          className={isActive ? 'text-brand-600 dark:text-brand-400' : 'text-slate-400 dark:text-slate-500'}
+                        />
+                        <span className="flex-1">{label}</span>
+                        {badgeFor(to)}
+                      </>
+                    )}
+                  </NavLink>
+                ))}
+              </div>
+            </div>
+          ))}
+        </nav>
+
+        {/* User */}
+        <div className="p-3 border-t border-line shrink-0">
+          <div className="flex items-center gap-3 p-2 rounded-xl">
+            <div className="w-9 h-9 rounded-full bg-gradient-to-br from-brand-500 to-brand-700 flex items-center justify-center text-white font-semibold text-sm shrink-0">
               {user?.full_name?.charAt(0)?.toUpperCase() || 'U'}
             </div>
             <div className="flex-1 min-w-0">
-              <p className="text-xs font-semibold text-slate-900 dark:text-slate-100 truncate">
-                {user?.full_name || 'User'}
-              </p>
-              <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">{user?.email}</p>
+              <p className="text-sm font-semibold text-slate-900 dark:text-slate-100 truncate">{user?.full_name || 'User'}</p>
+              <p className="text-xs text-slate-500 dark:text-slate-400 truncate">{user?.email}</p>
             </div>
+            <button
+              onClick={handleLogout}
+              className="icon-btn w-8 h-8 hover:!text-rose-600 hover:!bg-rose-50 dark:hover:!bg-rose-500/10 dark:hover:!text-rose-400"
+              title="Sign out"
+              aria-label="Sign out"
+            >
+              <LogOut size={16} />
+            </button>
           </div>
-          <button
-            onClick={handleLogout}
-            className="flex items-center justify-center gap-2 w-full px-3 py-2 text-xs font-semibold text-rose-700 dark:text-rose-400 hover:bg-rose-100 dark:hover:bg-rose-950/40 rounded-xl transition-colors border border-transparent hover:border-rose-300 dark:hover:border-rose-900/40"
-          >
-            <LogOut size={15} />
-            <span>Sign Out</span>
-          </button>
         </div>
       </aside>
 
-      {/* Main Content Area */}
+      {/* ─── Main column ─── */}
       <div className="flex-1 flex flex-col min-w-0 min-h-screen">
-        {/* Top Navbar */}
-        <header className="sticky top-0 z-30 bg-[#dee5ee]/90 dark:bg-[#111726]/80 backdrop-blur-md border-b border-[#cbd5e1] dark:border-slate-800/80 px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
+        <header className="sticky top-0 z-30 h-16 bg-panel/80 backdrop-blur-md border-b border-line px-3 sm:px-6 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2 min-w-0">
             <button
               onClick={() => setSidebarOpen(true)}
-              className="lg:hidden p-2 rounded-xl text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100 hover:bg-[#d0dbe7] dark:hover:bg-slate-800/80"
-              aria-label="Open sidebar menu"
+              className="lg:hidden icon-btn"
+              aria-label="Open menu"
             >
-              <Menu size={22} />
+              <Menu size={20} />
             </button>
-
-            <div>
-              <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100 tracking-tight">
-                {getPageTitle()}
-              </h2>
+            <div className="min-w-0">
+              <h1 className="text-base sm:text-lg font-bold tracking-tight text-slate-900 dark:text-white truncate leading-tight">
+                {pageTitle}
+              </h1>
+              <p className="hidden sm:block text-xs text-slate-500 dark:text-slate-400 leading-tight">{today}</p>
             </div>
           </div>
 
-          {/* Header Right Actions */}
-          <div className="flex items-center gap-2 sm:gap-3">
-            {/* Quick Search Button (Laptop/Desktop) */}
+          <div className="flex items-center gap-1 sm:gap-1.5">
+            {/* Search (md+) */}
             <button
               onClick={() => setSearchOpen(true)}
-              className="hidden md:flex items-center justify-between w-48 lg:w-64 pl-3 pr-2 py-1.5 text-xs bg-[#e5ecf4] dark:bg-slate-900 border border-[#cbd5e1] dark:border-slate-800 rounded-xl text-slate-500 hover:border-brand-500/50 hover:bg-[#ffffff] dark:hover:bg-slate-800/80 transition-all cursor-pointer text-left group"
+              className="hidden md:flex items-center gap-2 w-52 lg:w-72 h-9 pl-3 pr-1.5 mr-1 text-sm bg-subtle border border-line rounded-xl text-slate-500 hover:border-line-strong transition-colors text-left"
             >
-              <div className="flex items-center gap-2">
-                <Search className="w-3.5 h-3.5 text-slate-500 group-hover:text-brand-500 transition-colors" />
-                <span className="truncate">Search records...</span>
-              </div>
-              <kbd className="hidden lg:inline-flex items-center gap-0.5 text-[10px] font-bold text-slate-500 bg-[#ffffff] dark:bg-slate-800 border border-[#cbd5e1] dark:border-slate-700 px-1.5 py-0.5 rounded shadow-2xs">
+              <Search className="w-4 h-4 shrink-0" />
+              <span className="flex-1 truncate">Search…</span>
+              <kbd className="hidden lg:inline-flex items-center text-[11px] font-medium text-slate-500 bg-surface border border-line px-1.5 py-0.5 rounded-md">
                 Ctrl K
               </kbd>
             </button>
 
-            {/* Mobile Search Button */}
-            <button
-              onClick={() => setSearchOpen(true)}
-              className="md:hidden p-2 rounded-xl text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100 hover:bg-[#d0dbe7] dark:hover:bg-slate-800/80 transition-colors"
-              title="Search"
-            >
-              <Search size={18} />
+            {/* Search (mobile) */}
+            <button onClick={() => setSearchOpen(true)} className="md:hidden icon-btn" aria-label="Search">
+              <Search size={19} />
             </button>
 
-            {/* #2: Quick Add Button — opens modal in-context, not navigate away */}
-            <button
-              onClick={() => setQuickAddOpen(true)}
-              className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-white bg-brand-600 hover:bg-brand-700 rounded-xl shadow-sm shadow-brand-500/20 transition-all cursor-pointer"
-              title="Record a quick transaction (stays on current page)"
-            >
-              <PlusCircle size={15} />
-              <span>New Entry</span>
-            </button>
-
-            {/* #1 + #10: Loans alert button — semantic icon, dynamic overdue dot */}
+            {/* Overdue loans */}
             <button
               onClick={() => navigate('/loans')}
-              className="p-2.5 rounded-xl text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100 hover:bg-[#d0dbe7] dark:hover:bg-slate-800/80 transition-colors relative"
-              title={overdueCount > 0 ? `${overdueCount} overdue loan${overdueCount > 1 ? 's' : ''}` : 'Loans & Agreements'}
+              className="icon-btn relative"
+              title={overdueCount > 0 ? `${overdueCount} overdue loan${overdueCount > 1 ? 's' : ''}` : 'No overdue loans'}
+              aria-label={overdueCount > 0 ? `${overdueCount} overdue loans` : 'Loans'}
             >
-              <AlertCircle size={18} />
-              {/* Only show dot when there are overdue loans (#10) */}
+              <Bell size={18} />
               {overdueCount > 0 && (
-                <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-rose-500 ring-2 ring-[#dee5ee] dark:ring-slate-900 animate-pulse" />
+                <span className="absolute top-1 right-1 min-w-[1rem] h-4 px-1 rounded-full bg-rose-500 text-white text-[10px] font-bold flex items-center justify-center ring-2 ring-panel">
+                  {overdueCount > 9 ? '9+' : overdueCount}
+                </span>
               )}
             </button>
 
-            {/* #21: Keyboard Shortcuts help button */}
             <button
               onClick={() => setShortcutsOpen(true)}
-              className="hidden sm:flex p-2 rounded-xl text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100 hover:bg-[#d0dbe7] dark:hover:bg-slate-800/80 transition-colors"
-              title="Keyboard Shortcuts (?)"
-              aria-label="Open keyboard shortcuts guide"
+              className="hidden sm:inline-flex icon-btn"
+              title="Keyboard shortcuts (?)"
+              aria-label="Keyboard shortcuts"
             >
-              <Keyboard size={17} />
+              <Keyboard size={18} />
             </button>
 
-            {/* Theme Toggle Dropdown */}
             <ThemeToggle />
+
+            {/* Quick add (sm+; mobile uses the tab bar button) */}
+            <button
+              onClick={() => setQuickAddOpen(true)}
+              className="hidden sm:inline-flex btn-primary h-9 px-3.5 ml-1.5"
+              title="New transaction (N)"
+            >
+              <Plus size={16} strokeWidth={2.5} />
+              <span>New entry</span>
+            </button>
           </div>
         </header>
 
-        {/* Page Content */}
-        <main className="flex-1 p-3.5 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto pb-28 lg:pb-8">
+        <main className="flex-1 w-full max-w-7xl mx-auto p-3.5 sm:p-6 lg:p-8 pb-[calc(6rem+env(safe-area-inset-bottom))] lg:pb-8">
           <Outlet />
         </main>
       </div>
 
-      {/* #9: Mobile Bottom Navigation Bar — rearranged with Reports, More sheet */}
-      <nav className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-[#dee5ee]/95 dark:bg-[#111726]/95 backdrop-blur-md border-t border-[#cbd5e1] dark:border-slate-800/80 px-2 py-1 flex items-center justify-around shadow-lg">
-        {/* Home */}
-        <NavLink
-          to="/"
-          end
-          className={({ isActive }) =>
-            `flex flex-col items-center justify-center py-1.5 px-3 rounded-xl text-[10px] font-semibold transition-all ${isActive
-              ? 'text-brand-600 dark:text-brand-400 font-bold'
-              : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
-            }`
-          }
-        >
-          <LayoutDashboard size={19} />
-          <span className="mt-0.5">Home</span>
-        </NavLink>
-
-        {/* Ledger */}
-        <NavLink
-          to="/transactions"
-          className={({ isActive }) =>
-            `flex flex-col items-center justify-center py-1.5 px-3 rounded-xl text-[10px] font-semibold transition-all ${isActive
-              ? 'text-brand-600 dark:text-brand-400 font-bold'
-              : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
-            }`
-          }
-        >
-          <ArrowLeftRight size={19} />
-          <span className="mt-0.5">Ledger</span>
-        </NavLink>
-
-        {/* #2: Center Quick Add FAB — opens modal */}
-        <button
-          onClick={() => setQuickAddOpen(true)}
-          className="w-11 h-11 -mt-4 rounded-full bg-gradient-to-tr from-brand-600 to-indigo-600 text-white flex items-center justify-center shadow-lg shadow-brand-500/35 active:scale-95 transition-transform"
-          title="Quick Add Transaction"
-        >
-          <PlusCircle size={22} />
-        </button>
-
-        {/* #9: Reports (replaces Accounts — more commonly visited) */}
-        <NavLink
-          to="/reports"
-          className={({ isActive }) =>
-            `flex flex-col items-center justify-center py-1.5 px-3 rounded-xl text-[10px] font-semibold transition-all ${isActive
-              ? 'text-brand-600 dark:text-brand-400 font-bold'
-              : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
-            }`
-          }
-        >
-          <BarChart3 size={19} />
-          <span className="mt-0.5">Reports</span>
-        </NavLink>
-
-        {/* #9: "More" button opens bottom sheet */}
-        <button
-          onClick={() => setMoreSheetOpen(true)}
-          className={`flex flex-col items-center justify-center py-1.5 px-3 rounded-xl text-[10px] font-semibold transition-all relative ${
-            ['/accounts', '/people', '/loans', '/categories', '/settings'].some((p) =>
-              location.pathname.startsWith(p)
-            )
-              ? 'text-brand-600 dark:text-brand-400 font-bold'
-              : 'text-slate-600 dark:text-slate-400'
-          }`}
-        >
-          <MoreHorizontal size={19} />
-          <span className="mt-0.5">More</span>
-          {/* Show overdue dot on More button too if on a "more" page */}
-          {overdueCount > 0 && (
-            <span className="absolute top-1 right-2 w-1.5 h-1.5 rounded-full bg-rose-500" />
-          )}
-        </button>
-      </nav>
-
-      {/* #9: "More" Bottom Sheet */}
+      {/* ─── Mobile: "More" sheet ─── */}
       {moreSheetOpen && (
-        <div className="lg:hidden fixed bottom-16 left-0 right-0 z-50 bg-[#dee5ee] dark:bg-[#111726] border-t border-[#cbd5e1] dark:border-slate-800/80 rounded-t-2xl shadow-2xl p-4 animate-in slide-in-from-bottom duration-200">
-          <div className="flex items-center justify-between mb-3">
-            <p className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">More Pages</p>
-            <button
-              onClick={() => setMoreSheetOpen(false)}
-              className="p-1 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
-            >
-              <X size={16} />
-            </button>
+        <>
+          <div
+            className="lg:hidden fixed inset-0 z-[35] bg-slate-950/50 backdrop-blur-sm animate-in fade-in"
+            onClick={() => setMoreSheetOpen(false)}
+            aria-hidden="true"
+          />
+          <div
+            className="lg:hidden fixed inset-x-0 bottom-0 z-[38] bg-surface border-t border-line rounded-t-3xl shadow-2xl px-4 pt-3 pb-[calc(5rem+env(safe-area-inset-bottom))] animate-in slide-in-from-bottom duration-300"
+            role="dialog"
+            aria-label="More pages"
+          >
+            <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-slate-300 dark:bg-slate-700" />
+            <div className="grid grid-cols-3 gap-2">
+              {moreItems.map(({ to, icon: Icon, label }) => (
+                <NavLink
+                  key={to}
+                  to={to}
+                  onClick={() => setMoreSheetOpen(false)}
+                  className={({ isActive }) =>
+                    `relative flex flex-col items-center gap-2 py-4 rounded-2xl text-xs font-medium transition-colors ${
+                      isActive
+                        ? 'bg-brand-50 text-brand-700 dark:bg-brand-500/10 dark:text-brand-300'
+                        : 'bg-subtle text-slate-600 dark:text-slate-300 active:bg-hover'
+                    }`
+                  }
+                >
+                  <Icon size={22} />
+                  <span>{label}</span>
+                  {to === '/loans' && overdueCount > 0 && (
+                    <span className="absolute top-2 right-2">
+                      <CountBadge count={overdueCount} tone="rose" />
+                    </span>
+                  )}
+                  {to === '/trash' && trashTotal > 0 && (
+                    <span className="absolute top-2 right-2">
+                      <CountBadge count={trashTotal} tone="slate" />
+                    </span>
+                  )}
+                </NavLink>
+              ))}
+            </div>
           </div>
-          <div className="grid grid-cols-5 gap-2">
-            {bottomNavMore.map(({ to, icon: Icon, label }) => (
-              <NavLink
-                key={to}
-                to={to}
-                onClick={() => setMoreSheetOpen(false)}
-                className={({ isActive }) =>
-                  `flex flex-col items-center gap-1.5 py-3 px-2 rounded-xl text-[10px] font-semibold transition-all ${
-                    isActive
-                      ? 'bg-brand-50 dark:bg-brand-950/60 text-brand-600 dark:text-brand-400'
-                      : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/60'
-                  }`
-                }
-              >
-                <Icon size={20} />
-                <span>{label}</span>
-              </NavLink>
-            ))}
-          </div>
-        </div>
+        </>
       )}
 
-      {/* Global Command & Search Palette */}
-      <GlobalSearchModal
-        isOpen={searchOpen}
-        onClose={() => setSearchOpen(false)}
-      />
+      {/* ─── Mobile tab bar ─── */}
+      <nav
+        className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-panel/95 backdrop-blur-md border-t border-line pb-safe-b"
+        aria-label="Primary"
+      >
+        <div className="grid grid-cols-5 h-16">
+          <BottomTab to="/" icon={LayoutDashboard} label="Home" end />
+          <BottomTab to="/transactions" icon={ArrowLeftRight} label="Ledger" />
+          <div className="flex items-center justify-center">
+            <button
+              onClick={() => setQuickAddOpen(true)}
+              className="w-12 h-12 -mt-5 rounded-2xl bg-brand-600 text-white flex items-center justify-center shadow-lg shadow-brand-600/40 ring-4 ring-canvas active:scale-95 transition-transform"
+              aria-label="New transaction"
+            >
+              <Plus size={24} strokeWidth={2.5} />
+            </button>
+          </div>
+          <BottomTab to="/reports" icon={BarChart3} label="Reports" />
+          <button
+            onClick={() => setMoreSheetOpen((o) => !o)}
+            className={`relative flex flex-col items-center justify-center gap-0.5 h-full text-[11px] font-medium transition-colors ${
+              moreActive || moreSheetOpen ? 'text-brand-600 dark:text-brand-400' : 'text-slate-500 dark:text-slate-400'
+            }`}
+            aria-expanded={moreSheetOpen}
+          >
+            {moreSheetOpen ? <X size={20} /> : <MoreHorizontal size={20} />}
+            <span className={moreActive ? 'font-semibold' : ''}>More</span>
+            {overdueCount > 0 && !moreSheetOpen && (
+              <span className="absolute top-2.5 right-[calc(50%-14px)] w-2 h-2 rounded-full bg-rose-500 ring-2 ring-panel" />
+            )}
+          </button>
+        </div>
+      </nav>
 
-      {/* #2: Global Quick Add Modal — stays on current page */}
-      <QuickTransactionModal
-        isOpen={quickAddOpen}
-        onClose={() => setQuickAddOpen(false)}
-        preset={null}
-      />
-
-      {/* #21: Keyboard Shortcuts Guide Modal */}
-      <KeyboardShortcutsModal
-        isOpen={shortcutsOpen}
-        onClose={() => setShortcutsOpen(false)}
-      />
+      <GlobalSearchModal isOpen={searchOpen} onClose={() => setSearchOpen(false)} />
+      <QuickTransactionModal isOpen={quickAddOpen} onClose={() => setQuickAddOpen(false)} preset={null} />
+      <KeyboardShortcutsModal isOpen={shortcutsOpen} onClose={() => setShortcutsOpen(false)} />
     </div>
   );
 }

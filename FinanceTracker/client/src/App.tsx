@@ -24,7 +24,7 @@ function ProtectedRoute({ children }: { children: React.ReactNode }) {
   const { user, loading } = useAuth();
   if (loading) {
     return (
-      <div className="flex items-center justify-center min-h-screen bg-slate-50 dark:bg-[#0b0f19]">
+      <div className="flex items-center justify-center min-h-screen bg-canvas">
         <LoadingSpinner message="Authenticating session..." />
       </div>
     );
@@ -46,7 +46,7 @@ export default function App() {
   return (
     <Suspense
       fallback={
-        <div className="flex items-center justify-center min-h-screen bg-slate-50 dark:bg-[#0b0f19]">
+        <div className="flex items-center justify-center min-h-screen bg-canvas">
           <LoadingSpinner message="Loading application module..." />
         </div>
       }

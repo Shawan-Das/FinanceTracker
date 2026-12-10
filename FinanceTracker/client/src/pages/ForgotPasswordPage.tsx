@@ -28,7 +28,7 @@ export default function ForgotPasswordPage() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-slate-50 dark:bg-[#0b0f19] text-slate-900 dark:text-slate-100 p-4 transition-colors duration-200">
+    <div className="min-h-screen flex items-center justify-center bg-canvas text-slate-900 dark:text-slate-100 p-4 transition-colors duration-200">
       <div className="w-full max-w-md">
         {/* Header Row */}
         <div className="flex items-center justify-between mb-8">

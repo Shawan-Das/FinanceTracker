@@ -5,8 +5,8 @@ export default function NotFoundPage() {
   const navigate = useNavigate();
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-4 bg-[#dee5ee] dark:bg-[#0b0f19] text-slate-900 dark:text-slate-100">
-      <div className="card max-w-md w-full p-8 text-center space-y-6 shadow-2xl border border-[#cbd5e1] dark:border-slate-800 bg-[#f4f7fa] dark:bg-[#111726]">
+    <div className="min-h-screen flex items-center justify-center p-4 bg-canvas text-slate-900 dark:text-slate-100">
+      <div className="card max-w-md w-full p-8 text-center space-y-6 shadow-2xl border border-line dark:border-slate-800 bg-surface">
         {/* Icon & Code Badge */}
         <div className="relative mx-auto w-20 h-20 rounded-3xl bg-brand-500/10 dark:bg-brand-500/20 text-brand-600 dark:text-brand-400 flex items-center justify-center shadow-inner">
           <FileQuestion size={42} />

@@ -1,3 +1,5 @@
+import { createPortal } from 'react-dom';
+import { acquireScrollLock } from '../utils/scrollLock';
 import { useEffect } from 'react';
 import { AlertTriangle, Trash2, X } from 'lucide-react';
 
@@ -25,21 +27,19 @@ export default function ConfirmModal({
   isLoading = false,
 }: ConfirmModalProps) {
   useEffect(() => {
+    if (!isOpen) return;
+    return acquireScrollLock();
+  }, [isOpen]);
+
+  useEffect(() => {
+    if (!isOpen) return;
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && isOpen && !isLoading) {
+      if (e.key === 'Escape' && !isLoading) {
         onClose();
       }
     };
-    if (isOpen) {
-      document.body.style.overflow = 'hidden';
-      window.addEventListener('keydown', handleKeyDown);
-    } else {
-      document.body.style.overflow = '';
-    }
-    return () => {
-      document.body.style.overflow = '';
-      window.removeEventListener('keydown', handleKeyDown);
-    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
   }, [isOpen, onClose, isLoading]);
 
   if (!isOpen) return null;
@@ -47,7 +47,7 @@ export default function ConfirmModal({
   const isDanger = variant === 'danger';
   const isWarning = variant === 'warning';
 
-  return (
+  return createPortal(
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 overflow-y-auto">
       {/* Glass Backdrop */}
       <div
@@ -58,7 +58,7 @@ export default function ConfirmModal({
       />
 
       {/* Modal Card */}
-      <div className="relative bg-[#f4f7fa] dark:bg-[#111726] rounded-2xl border border-[#cbd5e1] dark:border-slate-800 shadow-2xl max-w-md w-full overflow-hidden animate-in zoom-in-95 duration-200 z-10">
+      <div className="relative bg-surface rounded-2xl border border-line dark:border-slate-800 shadow-2xl max-w-md w-full max-h-sheet overflow-y-auto overscroll-contain animate-in zoom-in-95 duration-200 z-10">
         <div className="p-6">
           <div className="flex items-start gap-4">
             {/* Icon */}
@@ -131,6 +131,7 @@ export default function ConfirmModal({
           </div>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

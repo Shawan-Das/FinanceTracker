@@ -267,7 +267,7 @@ export default function DashboardPage() {
         {/* Stat cards skeleton */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
           {[1, 2, 3, 4].map((i) => (
-            <div key={i} className="rounded-2xl bg-white dark:bg-[#111726] border border-slate-200/60 dark:border-slate-800 p-5 space-y-3">
+            <div key={i} className="rounded-2xl bg-surface border border-slate-200/60 dark:border-slate-800 p-5 space-y-3">
               <div className="h-3 bg-slate-200 dark:bg-slate-700 rounded-full w-1/2" />
               <div className="h-7 bg-slate-200 dark:bg-slate-700 rounded-full w-3/4" />
               <div className="h-2.5 bg-slate-100 dark:bg-slate-800 rounded-full w-2/3" />
@@ -276,7 +276,7 @@ export default function DashboardPage() {
         </div>
 
         {/* Quick presets skeleton */}
-        <div className="rounded-2xl bg-white dark:bg-[#111726] border border-slate-200/60 dark:border-slate-800 p-5">
+        <div className="rounded-2xl bg-surface border border-slate-200/60 dark:border-slate-800 p-5">
           <div className="h-4 bg-slate-200 dark:bg-slate-700 rounded-full w-48 mb-4" />
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
             {[1, 2, 3, 4].map((i) => (
@@ -286,7 +286,7 @@ export default function DashboardPage() {
         </div>
 
         {/* Recent transactions skeleton */}
-        <div className="rounded-2xl bg-white dark:bg-[#111726] border border-slate-200/60 dark:border-slate-800 p-5 space-y-3">
+        <div className="rounded-2xl bg-surface border border-slate-200/60 dark:border-slate-800 p-5 space-y-3">
           <div className="h-4 bg-slate-200 dark:bg-slate-700 rounded-full w-40 mb-4" />
           {[1, 2, 3, 4, 5].map((i) => (
             <div key={i} className="flex items-center justify-between py-2 border-b border-slate-100 dark:border-slate-800/60">
@@ -369,17 +369,17 @@ export default function DashboardPage() {
             : QUICK_PRESETS;
 
         return (
-          <div className="card p-5 sm:p-6 bg-gradient-to-r from-[#e5edf5] to-brand-100/30 dark:from-[#111726] dark:to-slate-900 border border-[#cbd5e1] dark:border-slate-800">
+          <div className="card p-5 sm:p-6">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
-              <div className="flex items-center gap-2">
-                <div className="w-7 h-7 rounded-lg bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center">
-                  <Zap size={15} className="fill-current" />
+              <div className="flex items-center gap-3">
+                <div className="w-9 h-9 rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
+                  <Zap size={17} className="fill-current" />
                 </div>
                 <div>
-                  <h2 className="text-sm font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2">
-                    <span>⚡ Quick 1-Click Transactions</span>
+                  <h2 className="text-base font-bold text-slate-900 dark:text-slate-100">
+                    Quick transactions
                   </h2>
-                  <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                  <p className="text-xs text-slate-500 dark:text-slate-400">
                     {presetTab === 'smart'
                       ? hasLearnedSuggestions
                         ? 'Smart patterns learned from your recent transactions'
@@ -391,12 +391,14 @@ export default function DashboardPage() {
 
               {/* Tabs & Create Action */}
               <div className="flex items-center gap-2">
-                <div className="flex rounded-xl bg-[#d5dfea] dark:bg-slate-800/80 p-0.5 text-xs font-semibold">
+                <div className="flex rounded-xl bg-subtle border border-line p-0.5 text-xs font-semibold" role="tablist">
                   <button
+                    role="tab"
+                    aria-selected={presetTab === 'smart'}
                     onClick={() => setPresetTab('smart')}
-                    className={`px-3 py-1 rounded-lg transition-all flex items-center gap-1.5 ${
+                    className={`px-3 py-1.5 rounded-lg transition-all flex items-center gap-1.5 ${
                       presetTab === 'smart'
-                        ? 'bg-[#f4f7fa] dark:bg-slate-900 text-slate-900 dark:text-white shadow-xs'
+                        ? 'bg-surface dark:bg-hover text-slate-900 dark:text-white shadow-xs'
                         : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                     }`}
                   >
@@ -404,16 +406,18 @@ export default function DashboardPage() {
                     <span>{hasLearnedSuggestions ? 'Smart Suggestions' : 'Starter Presets'}</span>
                   </button>
                   <button
+                    role="tab"
+                    aria-selected={presetTab === 'custom'}
                     onClick={() => setPresetTab('custom')}
-                    className={`px-3 py-1 rounded-lg transition-all flex items-center gap-1.5 ${
+                    className={`px-3 py-1.5 rounded-lg transition-all flex items-center gap-1.5 ${
                       presetTab === 'custom'
-                        ? 'bg-[#f4f7fa] dark:bg-slate-900 text-slate-900 dark:text-white shadow-xs'
+                        ? 'bg-surface dark:bg-hover text-slate-900 dark:text-white shadow-xs'
                         : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                     }`}
                   >
                     <span>My Shortcuts</span>
                     {customPresets.length > 0 && (
-                      <span className="px-1.5 py-0.2 rounded-full text-[10px] bg-brand-100 dark:bg-brand-950 text-brand-700 dark:text-brand-300">
+                      <span className="px-1.5 py-px rounded-full text-[10px] bg-brand-100 dark:bg-brand-950 text-brand-700 dark:text-brand-300">
                         {customPresets.length}
                       </span>
                     )}
@@ -437,15 +441,25 @@ export default function DashboardPage() {
                 {activePresets.map((preset) => (
                   <div
                     key={preset.id}
+                    role="button"
+                    tabIndex={0}
                     onClick={() => handleOpenQuickPreset(preset)}
-                    className={`w-36 shrink-0 sm:w-auto snap-start p-3 rounded-2xl bg-[#eaf0f7] dark:bg-slate-900/80 border ${preset.color} hover:shadow-md hover:scale-[1.02] active:scale-[0.98] transition-all text-left flex flex-col justify-between group cursor-pointer relative`}
+                    onKeyDown={(e) => {
+                      if (e.target !== e.currentTarget) return; // ignore keys on the inner delete button
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        handleOpenQuickPreset(preset);
+                      }
+                    }}
+                    className={`w-36 shrink-0 sm:w-auto snap-start p-3 rounded-2xl bg-subtle border ${preset.color} hover:shadow-card-hover hover:-translate-y-0.5 active:translate-y-0 transition-all text-left flex flex-col justify-between group cursor-pointer relative`}
                   >
-                    {/* Delete button if custom preset */}
+                    {/* Delete button if custom preset (always visible on touch; hover-reveal on pointer devices) */}
                     {presetTab === 'custom' && (
                       <button
                         onClick={(e) => handleDeleteCustomPreset(preset.id, e)}
-                        className="absolute top-2 right-2 w-5 h-5 rounded-full bg-[#d0dbe7] dark:bg-slate-800 text-slate-500 hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
+                        className="absolute top-2 right-2 w-6 h-6 rounded-full bg-surface border border-line text-slate-500 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-500/10 flex items-center justify-center opacity-100 sm:opacity-0 sm:group-hover:opacity-100 focus-visible:opacity-100 transition-opacity"
                         title="Delete shortcut"
+                        aria-label={`Delete shortcut ${preset.title}`}
                       >
                         ×
                       </button>
@@ -464,7 +478,7 @@ export default function DashboardPage() {
                           {formatCurrency(preset.defaultAmount)}
                         </span>
                         {(preset as any).frequency && (preset as any).frequency > 1 && (
-                          <span className="text-[9px] font-bold text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/60 px-1.5 py-0.2 rounded">
+                          <span className="text-[10px] font-bold text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/60 px-1.5 py-px rounded">
                             {(preset as any).frequency}x
                           </span>
                         )}
@@ -506,7 +520,7 @@ export default function DashboardPage() {
               {formatCurrency(s.totalAccountBalance)}
             </p>
             {/* Account Breakdown Pills */}
-            <div className="mt-2 pt-1.5 sm:pt-2 border-t border-slate-100 dark:border-slate-800/80 flex flex-wrap items-center gap-1.5 text-[9px] sm:text-[10px] font-medium text-slate-500 dark:text-slate-400">
+            <div className="mt-2 pt-1.5 sm:pt-2 border-t border-slate-100 dark:border-slate-800/80 flex flex-wrap items-center gap-1.5 text-[10px] sm:text-[10px] font-medium text-slate-500 dark:text-slate-400">
               <span title="Bank Accounts">🏦 {formatCurrency(bankBalance)}</span>
               <span>•</span>
               <span title="Cash">💵 {formatCurrency(cashBalance)}</span>
@@ -580,7 +594,7 @@ export default function DashboardPage() {
             </p>
             <div className="mt-2 pt-1.5 sm:pt-2 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between text-[10px] sm:text-[11px] font-medium text-slate-500 dark:text-slate-400">
               <span className="truncate">Liquid + Dues</span>
-              <span className={`px-1.5 py-0.2 rounded text-[9px] sm:text-[10px] font-bold shrink-0 ${s.netPosition >= 0 ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-400' : 'bg-rose-100 text-rose-800 dark:bg-rose-950 dark:text-rose-400'}`}>
+              <span className={`px-1.5 py-px rounded text-[10px] sm:text-[10px] font-bold shrink-0 ${s.netPosition >= 0 ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-400' : 'bg-rose-100 text-rose-800 dark:bg-rose-950 dark:text-rose-400'}`}>
                 {s.netPosition >= 0 ? 'Surplus' : 'Deficit'}
               </span>
             </div>
@@ -990,7 +1004,7 @@ export default function DashboardPage() {
                       }`}>
                         {getTransactionEffect(tx)}{formatCurrency(tx.amount)}
                       </p>
-                      <span className={`text-[9px] uppercase font-bold px-1.5 py-0.2 rounded ${
+                      <span className={`text-[10px] uppercase font-bold px-1.5 py-px rounded ${
                         getTransactionBadge(tx)
                       }`}>
                         {tx.transaction_type.replace('_', ' ')}

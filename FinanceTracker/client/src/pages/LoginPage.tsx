@@ -103,7 +103,7 @@ export default function LoginPage() {
   }, [resendCooldown > 0]);
 
   return (
-    <div className="min-h-screen flex bg-slate-50 dark:bg-[#0b0f19] text-slate-900 dark:text-slate-100 transition-colors duration-200">
+    <div className="min-h-screen flex bg-canvas text-slate-900 dark:text-slate-100 transition-colors duration-200">
       {/* Left Column - Financial Hero Showcase (Hidden on Mobile/Tab) */}
       <div className="hidden lg:flex flex-1 relative bg-gradient-to-br from-slate-900 via-slate-950 to-brand-950 p-12 flex-col justify-between overflow-hidden border-r border-slate-800">
         {/* Background Ambient Glows */}

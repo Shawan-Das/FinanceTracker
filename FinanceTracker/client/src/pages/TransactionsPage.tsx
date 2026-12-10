@@ -613,7 +613,7 @@ export default function TransactionsPage() {
 
                   {/* Mobile Actions Ribbon */}
                   <div className="flex items-center justify-between pt-1 border-t border-slate-100/60 dark:border-slate-800/40 text-xs">
-                    <span className="badge badge-neutral text-[9px] uppercase">
+                    <span className="badge badge-neutral text-[10px] uppercase">
                       {formatTxType(tx.transaction_type)}
                     </span>
                     <div className="flex items-center gap-2">

@@ -2,9 +2,61 @@
 @tailwind components;
 @tailwind utilities;
 
+/* ─── Design tokens ──────────────────────────────────────────────────────
+   RGB channels so Tailwind opacity modifiers work (see tailwind.config.js).
+   Light: white cards on a soft cool-grey canvas.
+   Dark:  layered navy, each level a step lighter than the one beneath. */
 @layer base {
+  :root {
+    --canvas: 244 246 250;
+    --panel: 255 255 255;
+    --surface: 255 255 255;
+    --subtle: 241 244 248;
+    --hover: 236 240 245;
+    --line: 226 232 240;
+    --line-strong: 203 213 225;
+    --fg: 15 23 42;
+    color-scheme: light;
+  }
+
+  .dark {
+    --canvas: 11 15 25;
+    --panel: 14 19 32;
+    --surface: 17 23 38;
+    --subtle: 22 29 46;
+    --hover: 30 39 59;
+    --line: 30 41 59;
+    --line-strong: 51 65 85;
+    --fg: 241 245 249;
+    color-scheme: dark;
+  }
+
+  html {
+    -webkit-tap-highlight-color: transparent;
+  }
+
   body {
-    @apply bg-[#e9edf2] text-slate-900 dark:bg-[#0b0f19] dark:text-slate-100 antialiased font-sans transition-colors duration-200 selection:bg-brand-500 selection:text-white min-h-screen;
+    @apply bg-canvas text-slate-900 dark:text-slate-100 antialiased font-sans transition-colors duration-200
+           selection:bg-brand-500 selection:text-white min-h-screen;
+    /* Ledger app: figures line up in columns. cv11 = single-storey "a" in Inter. */
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: 'cv11';
+  }
+
+  /* iOS Safari zooms the whole page when a field under 16px is focused, which
+     shifts the layout and makes controls look overlapped. Keep form text at
+     16px on phones; larger sizes (amount fields) are left alone. */
+  @media (max-width: 639px) {
+    :is(input, select, textarea):not([type='checkbox'], [type='radio'], [type='range'], [type='color'], [type='file']):not(
+        [class*='text-lg'], [class*='text-xl'], [class*='text-2xl'], [class*='text-3xl']
+      ) {
+      font-size: 16px !important;
+    }
+  }
+
+  /* Keyboard focus is visible everywhere; mouse clicks don't leave rings. */
+  :focus-visible {
+    @apply outline-none ring-2 ring-brand-500/60 ring-offset-2 ring-offset-canvas;
   }
 }
 
@@ -17,68 +69,151 @@
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  @apply bg-slate-400/60 dark:bg-slate-700 rounded-full;
+  @apply bg-slate-300 dark:bg-slate-700 rounded-full;
 }
 ::-webkit-scrollbar-thumb:hover {
-  @apply bg-slate-500/70 dark:bg-slate-600;
+  @apply bg-slate-400 dark:bg-slate-600;
 }
 
 @layer components {
+  /* ─── Buttons ─── */
   .btn {
     @apply inline-flex items-center justify-center gap-2 px-4 py-2 text-sm font-medium rounded-xl whitespace-nowrap
-           transition-all duration-150 active:scale-[0.98] focus:outline-none focus:ring-2 focus:ring-offset-2
-           disabled:opacity-50 disabled:cursor-not-allowed disabled:active:scale-100 cursor-pointer;
+           transition-all duration-150 active:scale-[0.98] focus:outline-none
+           focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-canvas
+           disabled:opacity-50 disabled:cursor-not-allowed disabled:active:scale-100 cursor-pointer select-none;
   }
   .btn-primary {
-    @apply btn bg-brand-600 text-white hover:bg-brand-700 shadow-sm shadow-brand-500/20 focus:ring-brand-500 dark:bg-brand-500 dark:hover:bg-brand-600;
+    @apply btn bg-brand-600 text-white hover:bg-brand-700 shadow-sm shadow-brand-600/20 focus-visible:ring-brand-500
+           dark:bg-brand-500 dark:hover:bg-brand-600;
   }
   .btn-secondary {
-    @apply btn bg-[#dce3ec] text-slate-800 hover:bg-[#cfd9e5] border border-[#cbd5e1] focus:ring-slate-400 
-           dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700/80 dark:border-slate-700;
+    @apply btn bg-surface text-slate-700 hover:bg-subtle border border-line-strong shadow-xs focus-visible:ring-slate-400
+           dark:text-slate-200 dark:hover:bg-hover;
   }
   .btn-ghost {
-    @apply btn bg-transparent text-slate-700 hover:bg-[#dce3ec]/80 dark:text-slate-400 dark:hover:bg-slate-800/60 dark:hover:text-slate-200;
+    @apply btn bg-transparent text-slate-600 hover:bg-hover hover:text-slate-900
+           dark:text-slate-400 dark:hover:text-slate-100;
   }
   .btn-danger {
-    @apply btn bg-rose-600 text-white hover:bg-rose-700 shadow-sm shadow-rose-500/20 focus:ring-rose-500 dark:bg-rose-600 dark:hover:bg-rose-700;
+    @apply btn bg-rose-600 text-white hover:bg-rose-700 shadow-sm shadow-rose-600/20 focus-visible:ring-rose-500;
   }
   .btn-success {
-    @apply btn bg-emerald-600 text-white hover:bg-emerald-700 shadow-sm shadow-emerald-500/20 focus:ring-emerald-500 dark:bg-emerald-600 dark:hover:bg-emerald-700;
+    @apply btn bg-emerald-600 text-white hover:bg-emerald-700 shadow-sm shadow-emerald-600/20 focus-visible:ring-emerald-500;
   }
-  
-  .input {
-    @apply w-full px-3.5 py-2.5 bg-[#e5ecf4] dark:bg-slate-900 border border-[#cbd5e1] dark:border-slate-800 rounded-xl text-slate-900 dark:text-slate-100 text-sm shadow-sm
-           placeholder:text-slate-500 dark:placeholder:text-slate-500
-           focus:bg-[#ffffff] dark:focus:bg-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 dark:focus:border-brand-400
-           disabled:bg-[#dde4ed] dark:disabled:bg-slate-800/50 disabled:cursor-not-allowed transition-all;
-  }
-  .label {
-    @apply block text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1.5;
-  }
-  .card {
-    @apply bg-[#f4f7fa] dark:bg-[#111726] rounded-2xl border border-[#cbd5e1] dark:border-slate-800 shadow-sm transition-all;
-  }
-  .stat-card {
-    @apply card p-5 flex flex-col justify-between hover:border-slate-400 dark:hover:border-slate-700 transition-all duration-200;
-  }
-  .badge {
-    @apply inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium rounded-full;
-  }
-  .badge-success {
-    @apply badge bg-emerald-100/90 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-400 border border-emerald-300/80 dark:border-emerald-800/40;
-  }
-  .badge-danger {
-    @apply badge bg-rose-100/90 text-rose-800 dark:bg-rose-950/60 dark:text-rose-400 border border-rose-300/80 dark:border-rose-800/40;
-  }
-  .badge-neutral {
-    @apply badge bg-[#dde4ed] text-slate-800 dark:bg-slate-800 dark:text-slate-300 border border-[#cbd5e1] dark:border-slate-700;
-  }
-  .badge-brand {
-    @apply badge bg-brand-100 text-brand-800 dark:bg-brand-950/60 dark:text-brand-300 border border-brand-300/80 dark:border-brand-800/40;
+  .icon-btn {
+    @apply inline-flex items-center justify-center w-9 h-9 rounded-xl text-slate-500 hover:text-slate-900 hover:bg-hover
+           dark:text-slate-400 dark:hover:text-slate-100 transition-colors cursor-pointer;
   }
 
+  /* ─── Forms ─── */
+  .input {
+    @apply w-full px-3.5 py-2.5 bg-surface border border-line-strong rounded-xl text-slate-900 dark:text-slate-100 text-sm shadow-xs
+           placeholder:text-slate-400 dark:placeholder:text-slate-500 dark:bg-subtle
+           focus:outline-none focus:ring-4 focus:ring-brand-500/15 focus:border-brand-500 dark:focus:border-brand-400
+           focus-visible:ring-offset-0
+           disabled:bg-subtle disabled:text-slate-500 disabled:cursor-not-allowed transition-all;
+  }
+  .label {
+    @apply block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5;
+  }
+
+  /* ─── Surfaces ─── */
+  .card {
+    @apply bg-surface rounded-2xl border border-line shadow-card transition-all;
+  }
+  .stat-card {
+    @apply card p-5 flex flex-col justify-between hover:shadow-card-hover hover:border-line-strong duration-200;
+  }
   .glass-card {
-    @apply bg-[#f4f7fa]/90 dark:bg-slate-900/80 backdrop-blur-md border border-[#cbd5e1] dark:border-slate-800/60 shadow-lg;
+    @apply bg-surface/90 backdrop-blur-md border border-line shadow-lg;
+  }
+
+  /* ─── Badges ─── */
+  .badge {
+    @apply inline-flex items-center gap-1 px-2 py-0.5 text-xs font-medium rounded-full border;
+  }
+  .badge-success {
+    @apply badge bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-500/10 dark:text-emerald-400 dark:border-emerald-500/20;
+  }
+  .badge-danger {
+    @apply badge bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-500/10 dark:text-rose-400 dark:border-rose-500/20;
+  }
+  .badge-neutral {
+    @apply badge bg-subtle text-slate-700 border-line dark:text-slate-300;
+  }
+  .badge-brand {
+    @apply badge bg-brand-50 text-brand-700 border-brand-200 dark:bg-brand-500/10 dark:text-brand-300 dark:border-brand-500/20;
+  }
+}
+
+@layer utilities {
+  /* Tailwind v4 name used in the codebase */
+  .outline-hidden {
+    outline: 2px solid transparent;
+    outline-offset: 2px;
+  }
+
+  /* Overlay heights against the *visible* viewport. Mobile `vh` includes the
+     area under the browser toolbar, which cut off the bottom of popups.
+     `vh` first as a fallback for browsers without `dvh`. */
+  .max-h-sheet {
+    max-height: 92vh;
+    max-height: 92dvh;
+  }
+  .max-h-dialog {
+    max-height: 88vh;
+    max-height: 88dvh;
+  }
+  .max-h-search {
+    max-height: 75vh;
+    max-height: calc(100dvh - 6rem);
+  }
+
+  .scrollbar-none {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+  .scrollbar-none::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* ─── Enter animations ───────────────────────────────────────────────
+     A small stand-in for tailwindcss-animate, which the markup was written
+     for but was never installed. Compose: `animate-in fade-in zoom-in-95`.
+     `translate`/`scale` default to `none` so a plain fade never creates a
+     containing block that would trap `position: fixed` children, and fill
+     mode is `backwards` so nothing lingers after the animation ends. */
+  .animate-in {
+    animation: ui-enter 200ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  }
+  .animate-in.duration-100 { animation-duration: 100ms; }
+  .animate-in.duration-150 { animation-duration: 150ms; }
+  .animate-in.duration-300 { animation-duration: 300ms; }
+  .animate-in.duration-500 { animation-duration: 500ms; }
+  .fade-in { --ui-enter-opacity: 0; }
+  .zoom-in-95 { --ui-enter-scale: 0.95; }
+  .slide-in-from-bottom { --ui-enter-translate: 0 100%; }
+  .slide-in-from-top-2 { --ui-enter-translate: 0 -0.5rem; }
+  .slide-in-from-bottom-2 { --ui-enter-translate: 0 0.5rem; }
+}
+
+@keyframes ui-enter {
+  from {
+    opacity: var(--ui-enter-opacity, 1);
+    scale: var(--ui-enter-scale, none);
+    translate: var(--ui-enter-translate, none);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    scroll-behavior: auto !important;
   }
 }
 

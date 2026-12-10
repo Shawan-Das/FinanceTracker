@@ -12,11 +12,26 @@ const toNum = (v: any): number => (typeof v === 'number' ? v : parseFloat(v) || 
 const formatCurrency = (amount: number) =>
   `৳${amount.toLocaleString('en-BD', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}`;
 
+function sentenceCase(s: string): string {
+  const lower = s.toLowerCase();
+  return lower.charAt(0).toUpperCase() + lower.slice(1);
+}
+
 function getInitials(name: string | null | undefined): string {
   if (!name) return '??';
   const parts = name.trim().split(/\s+/);
   if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
   return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+}
+
+interface HistoryRow {
+  id: string;
+  date: string;
+  label: string;
+  account: string | null;
+  isAdd: boolean;
+  amount: number;
+  balance: number;
 }
 
 interface LoanDetailsModalProps {
@@ -55,9 +70,9 @@ export default function LoanDetailsModal({
       <div className="space-y-5">
         {/* Header with Counterparty, Direction, and Badges */}
         <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200/70 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-3 min-w-0">
             <div
-              className={`w-12 h-12 rounded-2xl flex items-center justify-center font-bold text-sm shadow-sm ${
+              className={`w-12 h-12 rounded-2xl flex items-center justify-center font-bold text-sm shadow-sm shrink-0 ${
                 loan.direction === 'LENT'
                   ? 'bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300'
                   : 'bg-rose-100 dark:bg-rose-950 text-rose-700 dark:text-rose-300'
@@ -65,11 +80,11 @@ export default function LoanDetailsModal({
             >
               {getInitials(loan.person_name)}
             </div>
-            <div>
-              <h3 className="font-extrabold text-base text-slate-900 dark:text-slate-100">
+            <div className="min-w-0">
+              <h3 className="font-extrabold text-base text-slate-900 dark:text-slate-100 truncate">
                 {loan.person_name || 'Unknown Contact'}
               </h3>
-              <div className="flex items-center gap-1.5 mt-1">
+              <div className="flex flex-wrap items-center gap-1.5 mt-1">
                 <span
                   className={`badge text-[10px] ${
                     loan.direction === 'LENT' ? 'badge-success' : 'badge-danger'
@@ -79,7 +94,7 @@ export default function LoanDetailsModal({
                 </span>
                 <span className="badge badge-neutral text-[10px]">{loan.status}</span>
                 {loan.source === 'AUTO' && (
-                  <span className="text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-brand-50 text-brand-700 dark:bg-brand-950 dark:text-brand-300 flex items-center gap-0.5">
+                  <span className="text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-brand-50 text-brand-700 dark:bg-brand-950 dark:text-brand-300 flex items-center gap-0.5">
                     <Zap size={9} /> Auto
                   </span>
                 )}
@@ -88,23 +103,25 @@ export default function LoanDetailsModal({
           </div>
 
           {/* Action Buttons inside Details Modal */}
-          <div className="flex items-center gap-2">
+          <div className="grid grid-cols-2 sm:flex sm:items-center gap-2 shrink-0">
             {loan.status !== 'PAID' && onRecordPayment && (
               <button
                 onClick={() => {
                   onClose();
                   onRecordPayment(loan);
                 }}
-                className="btn-primary text-xs px-3 py-1.5 font-semibold flex items-center gap-1"
+                className="btn-primary text-xs px-3 py-2 font-semibold"
               >
-                <Wallet size={13} />
+                <Wallet size={14} />
                 <span>Record Payment</span>
               </button>
             )}
             {onOpenVoucher && (
               <button
                 onClick={() => onOpenVoucher(loan)}
-                className="btn-secondary text-xs px-3 py-1.5 font-semibold flex items-center gap-1"
+                className={`btn-secondary text-xs px-3 py-2 font-semibold ${
+                  loan.status !== 'PAID' && onRecordPayment ? '' : 'col-span-2'
+                }`}
               >
                 <FileText size={13} />
                 <span>Voucher</span>
@@ -264,60 +281,92 @@ export default function LoanDetailsModal({
             Transaction History &amp; Running Balance
           </h4>
           {detailsData?.transactions?.length > 0 ? (
-            <div className="border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden max-h-56 overflow-y-auto">
-              <table className="w-full text-left text-xs border-collapse">
-                <thead className="bg-slate-50 dark:bg-slate-900 text-[10px] font-bold text-slate-400 uppercase tracking-wider sticky top-0">
-                  <tr>
-                    <th className="p-2.5">Date</th>
-                    <th className="p-2.5">Particulars</th>
-                    <th className="p-2.5 text-right">Amount</th>
-                    <th className="p-2.5 text-right">Balance</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60">
-                  {(() => {
-                    let running = 0;
-                    return detailsData.transactions.map((tx: any) => {
-                      const isAdd = tx.transaction_type === 'LEND' || tx.transaction_type === 'BORROW';
-                      running += isAdd ? toNum(tx.amount) : -toNum(tx.amount);
-                      return (
-                        <tr
-                          key={tx.id}
-                          className="hover:bg-slate-50/50 dark:hover:bg-slate-900/30 transition-colors"
-                        >
-                          <td className="p-2.5 text-slate-500 whitespace-nowrap font-medium">
-                            {formatDateDMY(tx.transaction_date)}
-                          </td>
-                          <td className="p-2.5">
-                            <span className="font-semibold text-slate-800 dark:text-slate-200 block truncate max-w-[200px]">
-                              {tx.description || tx.transaction_type.replace(/_/g, ' ').toLowerCase()}
-                            </span>
-                            {tx.account_name && (
-                              <span className="text-[10px] text-slate-400">via {tx.account_name}</span>
-                            )}
-                          </td>
-                          <td className="p-2.5 text-right font-bold font-mono">
-                            <span
-                              className={
-                                isAdd
-                                  ? 'text-emerald-600 dark:text-emerald-400'
-                                  : 'text-rose-600 dark:text-rose-400'
-                              }
-                            >
-                              {isAdd ? '+' : '-'}
-                              {formatCurrency(toNum(tx.amount))}
-                            </span>
-                          </td>
-                          <td className="p-2.5 text-right font-extrabold font-mono text-slate-700 dark:text-slate-300">
-                            {formatCurrency(running)}
-                          </td>
-                        </tr>
-                      );
-                    });
-                  })()}
-                </tbody>
-              </table>
-            </div>
+            (() => {
+              let running = 0;
+              const rows: HistoryRow[] = detailsData.transactions.map((tx: any): HistoryRow => {
+                const isAdd = tx.transaction_type === 'LEND' || tx.transaction_type === 'BORROW';
+                running += isAdd ? toNum(tx.amount) : -toNum(tx.amount);
+                return {
+                  id: tx.id,
+                  date: formatDateDMY(tx.transaction_date),
+                  label: tx.description || sentenceCase(tx.transaction_type.replace(/_/g, ' ')),
+                  account: tx.account_name ?? null,
+                  isAdd,
+                  amount: toNum(tx.amount),
+                  balance: running,
+                };
+              });
+              const amountClass = (isAdd: boolean) =>
+                isAdd ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400';
+
+              return (
+                <>
+                  {/* Phones: stacked rows that scroll with the sheet (no nested scroll area) */}
+                  <ul className="sm:hidden divide-y divide-line border border-line rounded-xl overflow-hidden">
+                    {rows.map((row) => (
+                      <li key={row.id} className="px-3 py-2.5 flex items-start justify-between gap-3">
+                        <div className="min-w-0">
+                          <p className="text-sm font-semibold text-slate-800 dark:text-slate-200 truncate">
+                            {row.label}
+                          </p>
+                          <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                            {row.date}
+                            {row.account && <> · via {row.account}</>}
+                          </p>
+                        </div>
+                        <div className="text-right shrink-0">
+                          <p className={`text-sm font-bold font-mono ${amountClass(row.isAdd)}`}>
+                            {row.isAdd ? '+' : '−'}
+                            {formatCurrency(row.amount)}
+                          </p>
+                          <p className="text-[11px] font-mono text-slate-500 dark:text-slate-400">
+                            Bal {formatCurrency(row.balance)}
+                          </p>
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+
+                  {/* sm+: table with its own scroll area and sticky head */}
+                  <div className="hidden sm:block border border-line rounded-xl overflow-hidden">
+                    <div className="max-h-72 overflow-y-auto overscroll-contain">
+                      <table className="w-full table-fixed text-left text-xs border-collapse">
+                        <thead className="bg-subtle text-[10px] font-bold text-slate-500 uppercase tracking-wider sticky top-0 z-[1]">
+                          <tr>
+                            <th className="p-2.5 w-24">Date</th>
+                            <th className="p-2.5">Particulars</th>
+                            <th className="p-2.5 w-28 text-right">Amount</th>
+                            <th className="p-2.5 w-28 text-right">Balance</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-line">
+                          {rows.map((row) => (
+                            <tr key={row.id} className="hover:bg-subtle/60 transition-colors">
+                              <td className="p-2.5 text-slate-500 whitespace-nowrap font-medium">{row.date}</td>
+                              <td className="p-2.5 min-w-0">
+                                <span className="font-semibold text-slate-800 dark:text-slate-200 block truncate">
+                                  {row.label}
+                                </span>
+                                {row.account && (
+                                  <span className="text-[10px] text-slate-400 block truncate">via {row.account}</span>
+                                )}
+                              </td>
+                              <td className={`p-2.5 text-right font-bold font-mono whitespace-nowrap ${amountClass(row.isAdd)}`}>
+                                {row.isAdd ? '+' : '−'}
+                                {formatCurrency(row.amount)}
+                              </td>
+                              <td className="p-2.5 text-right font-extrabold font-mono whitespace-nowrap text-slate-700 dark:text-slate-300">
+                                {formatCurrency(row.balance)}
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                </>
+              );
+            })()
           ) : (
             <p className="text-xs text-slate-400 py-3 text-center">No transaction records logged.</p>
           )}

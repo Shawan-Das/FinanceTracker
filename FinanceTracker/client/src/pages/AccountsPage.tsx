@@ -169,7 +169,7 @@ export default function AccountsPage() {
             return (
               <div
                 key={acc.account_id}
-                className="relative overflow-hidden rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-[#111726] shadow-sm hover:shadow-md transition-all group flex flex-col justify-between"
+                className="relative overflow-hidden rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-surface shadow-sm hover:shadow-md transition-all group flex flex-col justify-between"
               >
                 {/* Top Card Banner */}
                 <div className={`p-5 bg-gradient-to-r ${config.gradient} flex items-center justify-between`}>

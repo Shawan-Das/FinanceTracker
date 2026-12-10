@@ -27,19 +27,19 @@ export default function ThemeToggle() {
     <div className="relative" ref={dropdownRef}>
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className="p-2.5 rounded-xl text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800/80 transition-all duration-150 border border-transparent hover:border-slate-200 dark:hover:border-slate-700/60"
+        className="icon-btn"
         title="Toggle Theme"
         aria-label="Toggle theme dropdown"
       >
         {resolvedTheme === 'dark' ? (
-          <Moon className="w-4 h-4 text-brand-400" />
+          <Moon size={18} />
         ) : (
-          <Sun className="w-4 h-4 text-amber-500" />
+          <Sun size={18} />
         )}
       </button>
 
       {isOpen && (
-        <div className="absolute right-0 mt-2 w-36 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-xl py-1.5 z-50 animate-in fade-in zoom-in-95 duration-100">
+        <div className="absolute right-0 mt-2 w-40 bg-surface rounded-xl border border-line shadow-xl p-1 z-50 animate-in fade-in zoom-in-95 duration-100">
           {options.map(({ value, label, icon: Icon }) => (
             <button
               key={value}
@@ -47,13 +47,13 @@ export default function ThemeToggle() {
                 setTheme(value);
                 setIsOpen(false);
               }}
-              className={`w-full flex items-center gap-2.5 px-3 py-2 text-xs font-medium transition-colors ${
+              className={`w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-sm font-medium transition-colors ${
                 theme === value
-                  ? 'bg-brand-50 text-brand-600 dark:bg-brand-950/50 dark:text-brand-400 font-semibold'
-                  : 'text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-slate-100'
+                  ? 'bg-brand-50 text-brand-700 dark:bg-brand-500/10 dark:text-brand-300'
+                  : 'text-slate-600 dark:text-slate-400 hover:bg-hover hover:text-slate-900 dark:hover:text-slate-100'
               }`}
             >
-              <Icon className="w-3.5 h-3.5" />
+              <Icon className="w-4 h-4" />
               <span>{label}</span>
             </button>
           ))}

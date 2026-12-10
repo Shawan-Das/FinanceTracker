@@ -1,3 +1,4 @@
+import { createPortal } from 'react-dom';
 import { useState } from 'react';
 import { Printer, Download, X, Copy, Check, ShieldCheck, TrendingUp, Building2, Tag, User, FileText, ArrowRight } from 'lucide-react';
 import { formatCurrency, formatDateDMY, numberToWords } from '../utils/format';
@@ -114,10 +115,10 @@ export default function VoucherModal({
     ? 'bg-rose-600 text-white'
     : 'bg-brand-600 text-white';
 
-  return (
+  return createPortal(
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 overflow-y-auto bg-slate-900/60 backdrop-blur-sm animate-in fade-in duration-150">
       <div
-        className="relative bg-white dark:bg-[#111726] rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xl w-full max-w-3xl max-h-[95vh] flex flex-col overflow-hidden animate-in zoom-in-95 duration-150"
+        className="relative bg-surface rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xl w-full max-w-3xl max-h-sheet flex flex-col overflow-hidden animate-in zoom-in-95 duration-150"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Top Control Toolbar (Hidden in print) */}
@@ -170,7 +171,7 @@ export default function VoucherModal({
         </div>
 
         {/* Printable Document Container */}
-        <div className="p-6 sm:p-10 overflow-y-auto flex-1 bg-white text-slate-900 print:p-8 print:m-0 print:shadow-none print:w-full">
+        <div className="p-6 sm:p-10 overflow-y-auto overscroll-contain min-h-0 flex-1 bg-white text-slate-900 print:p-8 print:m-0 print:shadow-none print:w-full">
           {/* 1. Header Bar */}
           <div className="flex items-start justify-between border-b-2 border-slate-900 pb-5 mb-6">
             <div className="flex items-center gap-3.5">
@@ -337,6 +338,7 @@ export default function VoucherModal({
           </div>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

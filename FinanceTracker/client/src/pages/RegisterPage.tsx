@@ -109,7 +109,7 @@ export default function RegisterPage() {
   };
 
   return (
-    <div className="min-h-screen lg:h-screen lg:overflow-hidden flex bg-slate-50 dark:bg-[#0b0f19] text-slate-900 dark:text-slate-100 transition-colors duration-200">
+    <div className="min-h-screen lg:h-screen lg:overflow-hidden flex bg-canvas text-slate-900 dark:text-slate-100 transition-colors duration-200">
       {/* Left Column Hero (Desktop) */}
       <div className="hidden lg:flex flex-1 relative bg-gradient-to-br from-slate-900 via-slate-950 to-brand-950 p-8 xl:p-12 flex-col justify-between overflow-hidden border-r border-slate-800">
         <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-brand-500/20 rounded-full blur-3xl pointer-events-none" />

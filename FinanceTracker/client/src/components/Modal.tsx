@@ -1,5 +1,7 @@
 import { X } from 'lucide-react';
-import { useEffect } from 'react';
+import { useEffect, useId, useRef } from 'react';
+import { createPortal } from 'react-dom';
+import { acquireScrollLock } from '../utils/scrollLock';
 
 interface ModalProps {
   isOpen: boolean;
@@ -9,54 +11,85 @@ interface ModalProps {
   maxWidth?: string;
 }
 
+// Modals can stack (e.g. Loan details → Voucher). Track open ones so one
+// Escape press closes only the top modal. Scroll locking is ref-counted in
+// utils/scrollLock so closing one overlay never unlocks the page under another.
+const openStack: string[] = [];
+
 export default function Modal({ isOpen, onClose, title, children, maxWidth = 'max-w-lg' }: ModalProps) {
+  const id = useId();
+  const titleId = `${id}-title`;
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
+
   useEffect(() => {
+    if (!isOpen) return;
+
+    openStack.push(id);
+    const releaseScroll = acquireScrollLock();
+
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && isOpen) {
-        onClose();
+      if (e.key === 'Escape' && openStack[openStack.length - 1] === id) {
+        e.stopPropagation();
+        onCloseRef.current();
       }
     };
-    if (isOpen) {
-      document.body.style.overflow = 'hidden';
-      window.addEventListener('keydown', handleKeyDown);
-    } else {
-      document.body.style.overflow = '';
-    }
+    window.addEventListener('keydown', handleKeyDown);
+
     return () => {
-      document.body.style.overflow = '';
+      const idx = openStack.lastIndexOf(id);
+      if (idx !== -1) openStack.splice(idx, 1);
+      releaseScroll();
       window.removeEventListener('keydown', handleKeyDown);
     };
-  }, [isOpen, onClose]);
+  }, [isOpen, id]);
 
   if (!isOpen) return null;
 
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
-      {/* Glass Backdrop */}
+  // Phones: bottom sheet sized to the *visible* viewport (dvh), so the end of
+  // the content is never hidden behind the browser toolbar or home indicator.
+  // sm+: centered dialog.
+  return createPortal(
+    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-6">
       <div
-        className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm transition-opacity animate-in fade-in duration-200"
+        className="absolute inset-0 bg-slate-950/60 backdrop-blur-sm animate-in fade-in"
         onClick={onClose}
+        aria-hidden="true"
       />
 
-      {/* Modal Container */}
       <div
-        className={`relative bg-[#f4f7fa] dark:bg-[#111726] rounded-2xl border border-[#cbd5e1] dark:border-slate-800 shadow-2xl ${maxWidth} w-full max-h-[90vh] flex flex-col overflow-hidden animate-in zoom-in-95 duration-200 z-10`}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        className={`relative z-10 ${maxWidth} w-full max-h-sheet sm:max-h-dialog
+                    flex flex-col overflow-hidden bg-surface border border-line shadow-2xl
+                    rounded-t-3xl sm:rounded-2xl animate-in fade-in slide-in-from-bottom-2 duration-200`}
       >
-        {/* Header */}
-        <div className="flex items-center justify-between px-4 sm:px-6 py-3 sm:py-4 border-b border-[#cbd5e1] dark:border-slate-800/80 bg-[#e4ebf4] dark:bg-slate-900/40">
-          <h2 className="text-sm sm:text-base font-bold text-slate-900 dark:text-slate-100 tracking-tight">{title}</h2>
-          <button
-            onClick={onClose}
-            className="p-1.5 text-slate-500 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-[#d0dbe7] dark:hover:bg-slate-800 rounded-xl transition-colors cursor-pointer"
-            aria-label="Close modal"
+        {/* Grab handle (phones) */}
+        <div className="sm:hidden flex justify-center pt-2 pb-1 shrink-0" aria-hidden="true">
+          <span className="h-1 w-10 rounded-full bg-slate-300 dark:bg-slate-700" />
+        </div>
+
+        <div className="flex items-center justify-between gap-3 px-4 sm:px-6 py-3 sm:py-4 border-b border-line shrink-0">
+          <h2
+            id={titleId}
+            className="min-w-0 text-base font-bold text-slate-900 dark:text-slate-100 tracking-tight leading-snug"
           >
+            {title}
+          </h2>
+          <button onClick={onClose} className="icon-btn w-8 h-8 shrink-0" aria-label="Close">
             <X size={18} />
           </button>
         </div>
 
-        {/* Content */}
-        <div className="p-4 sm:p-6 overflow-y-auto flex-1 text-slate-800 dark:text-slate-200">{children}</div>
+        <div
+          className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-4 sm:p-6
+                     pb-[calc(1.25rem+env(safe-area-inset-bottom))] sm:pb-6 text-slate-800 dark:text-slate-200"
+        >
+          {children}
+        </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

@@ -277,7 +277,7 @@ export default function TrashPage() {
   return (
     <div className="space-y-6 max-w-7xl mx-auto">
       {/* Page Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white dark:bg-[#111726] p-5 sm:p-6 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-surface p-5 sm:p-6 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm">
         <div className="flex items-start gap-4">
           <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-amber-500 to-rose-500 flex items-center justify-center text-white shadow-md shadow-amber-500/20 shrink-0">
             <Trash2 size={24} />
@@ -327,7 +327,7 @@ export default function TrashPage() {
             <ArrowLeftRight size={14} />
             <span>Transactions</span>
             <span
-              className={`px-1.5 py-0.2 rounded-full text-[10px] font-bold ${
+              className={`px-1.5 py-px rounded-full text-[10px] font-bold ${
                 activeTab === 'transactions'
                   ? 'bg-brand-100 text-brand-700 dark:bg-brand-900/50 dark:text-brand-300'
                   : 'bg-slate-300 dark:bg-slate-700 text-slate-700 dark:text-slate-300'
@@ -348,7 +348,7 @@ export default function TrashPage() {
             <Tag size={14} />
             <span>Categories</span>
             <span
-              className={`px-1.5 py-0.2 rounded-full text-[10px] font-bold ${
+              className={`px-1.5 py-px rounded-full text-[10px] font-bold ${
                 activeTab === 'categories'
                   ? 'bg-brand-100 text-brand-700 dark:bg-brand-900/50 dark:text-brand-300'
                   : 'bg-slate-300 dark:bg-slate-700 text-slate-700 dark:text-slate-300'
@@ -369,7 +369,7 @@ export default function TrashPage() {
             <Wallet size={14} />
             <span>Accounts</span>
             <span
-              className={`px-1.5 py-0.2 rounded-full text-[10px] font-bold ${
+              className={`px-1.5 py-px rounded-full text-[10px] font-bold ${
                 activeTab === 'accounts'
                   ? 'bg-brand-100 text-brand-700 dark:bg-brand-900/50 dark:text-brand-300'
                   : 'bg-slate-300 dark:bg-slate-700 text-slate-700 dark:text-slate-300'
@@ -390,7 +390,7 @@ export default function TrashPage() {
             <Users size={14} />
             <span>People</span>
             <span
-              className={`px-1.5 py-0.2 rounded-full text-[10px] font-bold ${
+              className={`px-1.5 py-px rounded-full text-[10px] font-bold ${
                 activeTab === 'people'
                   ? 'bg-brand-100 text-brand-700 dark:bg-brand-900/50 dark:text-brand-300'
                   : 'bg-slate-300 dark:bg-slate-700 text-slate-700 dark:text-slate-300'
@@ -409,7 +409,7 @@ export default function TrashPage() {
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder={`Search deleted ${activeTab}...`}
-            className="w-full pl-9 pr-4 py-2 text-xs bg-white dark:bg-[#111726] border border-slate-200 dark:border-slate-800 rounded-xl text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-hidden focus:ring-2 focus:ring-brand-500/30 transition-all"
+            className="w-full pl-9 pr-4 py-2 text-xs bg-surface border border-slate-200 dark:border-slate-800 rounded-xl text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-hidden focus:ring-2 focus:ring-brand-500/30 transition-all"
           />
         </div>
       </div>
@@ -433,7 +433,7 @@ export default function TrashPage() {
         <div>
           {/* TAB 1: TRANSACTIONS */}
           {activeTab === 'transactions' && (
-            <div className="bg-white dark:bg-[#111726] rounded-2xl border border-slate-200/80 dark:border-slate-800 overflow-hidden shadow-sm">
+            <div className="bg-surface rounded-2xl border border-slate-200/80 dark:border-slate-800 overflow-hidden shadow-sm">
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs">
                   <thead className="bg-slate-50 dark:bg-slate-900/60 border-b border-slate-200/80 dark:border-slate-800 text-slate-500 dark:text-slate-400 font-semibold uppercase tracking-wider text-[11px]">
@@ -555,7 +555,7 @@ export default function TrashPage() {
               {filteredCategories.map((cat) => (
                 <div
                   key={cat.id}
-                  className="bg-white dark:bg-[#111726] p-4 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm flex items-center justify-between gap-3 group hover:border-brand-500/40 transition-all"
+                  className="bg-surface p-4 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm flex items-center justify-between gap-3 group hover:border-brand-500/40 transition-all"
                 >
                   <div className="flex items-center gap-3 min-w-0">
                     <div
@@ -570,7 +570,7 @@ export default function TrashPage() {
                       </h3>
                       <div className="flex items-center gap-2 mt-0.5">
                         <span
-                          className={`text-[10px] font-bold px-2 py-0.2 rounded-md ${
+                          className={`text-[10px] font-bold px-2 py-px rounded-md ${
                             cat.type === 'INCOME'
                               ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400'
                               : 'bg-rose-50 text-rose-700 dark:bg-rose-950/40 dark:text-rose-400'
@@ -615,7 +615,7 @@ export default function TrashPage() {
                 return (
                   <div
                     key={acc.account_id}
-                    className="bg-white dark:bg-[#111726] p-4 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-col justify-between gap-4 group hover:border-brand-500/40 transition-all"
+                    className="bg-surface p-4 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-col justify-between gap-4 group hover:border-brand-500/40 transition-all"
                   >
                     <div className="flex items-start justify-between gap-3">
                       <div className="flex items-center gap-3 min-w-0">
@@ -669,7 +669,7 @@ export default function TrashPage() {
               {filteredPeople.map((person) => (
                 <div
                   key={person.id}
-                  className="bg-white dark:bg-[#111726] p-4 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-col justify-between gap-4 group hover:border-brand-500/40 transition-all"
+                  className="bg-surface p-4 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-col justify-between gap-4 group hover:border-brand-500/40 transition-all"
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex items-center gap-3 min-w-0">
