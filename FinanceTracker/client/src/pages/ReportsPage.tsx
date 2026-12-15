@@ -24,7 +24,8 @@ const toNum = (v: any): number => (typeof v === 'number' ? v : parseFloat(v) || 
 const formatCurrency = (amount: number) =>
   `৳${amount.toLocaleString('en-BD', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}`;
 
-const COLORS = ['#6366f1', '#10b981', '#f59e0b', '#f43f5e', '#8b5cf6', '#ec4899', '#06b6d4', '#84cc16'];
+// Categorical palette in fixed order, validated for colour-vision deficiency.
+const COLORS = ['#257de0', '#f47230', '#00b894', '#f2a600', '#ee7fac', '#008a17', '#6a4ce2', '#ec4647'];
 
 type ReportTab = 'position' | 'income' | 'expense' | 'comparison' | 'account' | 'person' | 'loan';
 
@@ -514,8 +515,8 @@ export default function ReportsPage() {
                     <div className="h-56 w-full">
                       <ResponsiveContainer width="100%" height="100%">
                         <BarChart data={incomeReport.byMonth} barCategoryGap="20%">
-                          <XAxis dataKey="month" tick={{ fontSize: 10, fill: isDark ? '#94a3b8' : '#64748b' }} axisLine={false} tickLine={false} />
-                          <YAxis tick={{ fontSize: 10, fill: isDark ? '#94a3b8' : '#64748b' }} axisLine={false} tickLine={false} tickFormatter={(v) => `৳${(v/1000).toFixed(0)}k`} />
+                          <XAxis dataKey="month" tick={{ fontSize: 10, fill: isDark ? '#9e9ea6' : '#6f6f7a' }} axisLine={false} tickLine={false} />
+                          <YAxis tick={{ fontSize: 10, fill: isDark ? '#9e9ea6' : '#6f6f7a' }} axisLine={false} tickLine={false} tickFormatter={(v) => `৳${(v/1000).toFixed(0)}k`} />
                           <Tooltip content={<CustomTooltip />} />
                           <Bar dataKey="total" radius={[6, 6, 0, 0]} maxBarSize={40} fill="#10b981">
                             {incomeReport.byMonth.map((_: any, i: number) => (
@@ -570,8 +571,8 @@ export default function ReportsPage() {
                     <div className="h-64 w-full">
                       <ResponsiveContainer width="100%" height="100%">
                         <BarChart data={incomeReport.byCategory} barCategoryGap="30%">
-                          <XAxis dataKey="category_name" tick={{ fontSize: 11, fill: isDark ? '#94a3b8' : '#64748b' }} axisLine={false} tickLine={false} />
-                          <YAxis tick={{ fontSize: 11, fill: isDark ? '#94a3b8' : '#64748b' }} axisLine={false} tickLine={false} tickFormatter={(v) => `৳${(v/1000).toFixed(0)}k`} />
+                          <XAxis dataKey="category_name" tick={{ fontSize: 11, fill: isDark ? '#9e9ea6' : '#6f6f7a' }} axisLine={false} tickLine={false} />
+                          <YAxis tick={{ fontSize: 11, fill: isDark ? '#9e9ea6' : '#6f6f7a' }} axisLine={false} tickLine={false} tickFormatter={(v) => `৳${(v/1000).toFixed(0)}k`} />
                           <Tooltip content={<CustomTooltip />} />
                           <Bar dataKey="total" radius={[6, 6, 0, 0]} maxBarSize={48}>
                             {incomeReport.byCategory.map((_: any, i: number) => (
@@ -722,8 +723,8 @@ export default function ReportsPage() {
                     <div className="h-56 w-full">
                       <ResponsiveContainer width="100%" height="100%">
                         <BarChart data={expenseReport.byMonth} barCategoryGap="20%">
-                          <XAxis dataKey="month" tick={{ fontSize: 10, fill: isDark ? '#94a3b8' : '#64748b' }} axisLine={false} tickLine={false} />
-                          <YAxis tick={{ fontSize: 10, fill: isDark ? '#94a3b8' : '#64748b' }} axisLine={false} tickLine={false} tickFormatter={(v) => `৳${(v/1000).toFixed(0)}k`} />
+                          <XAxis dataKey="month" tick={{ fontSize: 10, fill: isDark ? '#9e9ea6' : '#6f6f7a' }} axisLine={false} tickLine={false} />
+                          <YAxis tick={{ fontSize: 10, fill: isDark ? '#9e9ea6' : '#6f6f7a' }} axisLine={false} tickLine={false} tickFormatter={(v) => `৳${(v/1000).toFixed(0)}k`} />
                           <Tooltip content={<CustomTooltip />} />
                           <Bar dataKey="total" radius={[6, 6, 0, 0]} maxBarSize={40} fill="#f43f5e">
                             {expenseReport.byMonth.map((_: any, i: number) => (
@@ -1004,12 +1005,12 @@ export default function ReportsPage() {
                       <div className="h-72 w-full">
                         <ResponsiveContainer width="100%" height="100%">
                           <BarChart data={monthlyData} barCategoryGap="25%">
-                            <XAxis dataKey="month" tick={{ fontSize: 10, fill: isDark ? '#94a3b8' : '#64748b' }} axisLine={false} tickLine={false} />
-                            <YAxis tick={{ fontSize: 10, fill: isDark ? '#94a3b8' : '#64748b' }} axisLine={false} tickLine={false} tickFormatter={(v) => `৳${(v/1000).toFixed(0)}k`} />
+                            <XAxis dataKey="month" tick={{ fontSize: 10, fill: isDark ? '#9e9ea6' : '#6f6f7a' }} axisLine={false} tickLine={false} />
+                            <YAxis tick={{ fontSize: 10, fill: isDark ? '#9e9ea6' : '#6f6f7a' }} axisLine={false} tickLine={false} tickFormatter={(v) => `৳${(v/1000).toFixed(0)}k`} />
                             <Tooltip content={<CustomTooltip />} />
                             <Legend wrapperStyle={{ fontSize: 11, paddingTop: 8 }} />
-                            <Bar dataKey="income" name="Income" radius={[6, 6, 0, 0]} maxBarSize={32} fill="#10b981" fillOpacity={0.85} />
-                            <Bar dataKey="expense" name="Expense" radius={[6, 6, 0, 0]} maxBarSize={32} fill="#f43f5e" fillOpacity={0.85} />
+                            <Bar dataKey="income" name="Income" radius={[4, 4, 0, 0]} maxBarSize={24} fill={isDark ? '#00a888' : '#00b894'} />
+                            <Bar dataKey="expense" name="Expense" radius={[4, 4, 0, 0]} maxBarSize={24} fill={isDark ? '#e76624' : '#f47230'} />
                           </BarChart>
                         </ResponsiveContainer>
                       </div>

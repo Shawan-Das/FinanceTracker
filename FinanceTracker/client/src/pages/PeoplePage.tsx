@@ -145,7 +145,7 @@ export default function PeoplePage() {
                 <div>
                   <div className="flex items-start justify-between gap-2 mb-4">
                     <div className="flex items-center gap-3 min-w-0 flex-1 overflow-hidden">
-                      <div className="w-10 h-10 flex-shrink-0 rounded-2xl bg-gradient-to-br from-brand-500 to-indigo-600 flex items-center justify-center text-white font-extrabold text-sm shadow-sm">
+                      <div className="avatar w-10 h-10 bg-brand-50 text-brand-700 dark:bg-brand-500/10 dark:text-brand-300 font-bold text-sm">
                         {p.name.charAt(0).toUpperCase()}
                       </div>
                       <div className="min-w-0 flex-1 overflow-hidden">

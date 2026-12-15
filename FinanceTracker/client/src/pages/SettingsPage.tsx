@@ -96,7 +96,7 @@ export default function SettingsPage() {
       {activeTab === 'profile' && (
         <div className="card p-6 max-w-lg space-y-6">
           <div className="flex items-center gap-4 pb-4 border-b border-slate-100 dark:border-slate-800">
-            <div className="w-14 h-14 rounded-2xl bg-gradient-to-tr from-brand-600 to-indigo-600 flex items-center justify-center text-white text-xl font-extrabold shadow-md">
+            <div className="avatar w-14 h-14 bg-brand-500 text-white text-xl font-extrabold">
               {user?.full_name?.charAt(0)?.toUpperCase() || 'U'}
             </div>
             <div>

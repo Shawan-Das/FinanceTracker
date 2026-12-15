@@ -4,7 +4,9 @@ import { useAuth } from '../contexts/AuthContext';
 import { authApi } from '../api/client';
 import toast from 'react-hot-toast';
 import ThemeToggle from '../components/ThemeToggle';
-import { Mail, Lock, Eye, EyeOff, TrendingUp, ShieldCheck, PieChart, ArrowRight, AlertCircle } from 'lucide-react';
+import { Mail, Lock, Eye, EyeOff, ArrowRight, AlertCircle } from 'lucide-react';
+import AuthShowcase from '../components/AuthShowcase';
+import BrandMark from '../components/BrandMark';
 
 export default function LoginPage() {
   const { login } = useAuth();
@@ -104,75 +106,18 @@ export default function LoginPage() {
 
   return (
     <div className="min-h-screen flex bg-canvas text-slate-900 dark:text-slate-100 transition-colors duration-200">
-      {/* Left Column - Financial Hero Showcase (Hidden on Mobile/Tab) */}
-      <div className="hidden lg:flex flex-1 relative bg-gradient-to-br from-slate-900 via-slate-950 to-brand-950 p-12 flex-col justify-between overflow-hidden border-r border-slate-800">
-        {/* Background Ambient Glows */}
-        <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-brand-500/20 rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none" />
-
-        {/* Brand Header */}
-        <div className="relative z-10 flex items-center gap-3">
-          <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-brand-500 to-emerald-400 flex items-center justify-center text-white shadow-lg shadow-brand-500/30">
-            <TrendingUp size={22} strokeWidth={2.5} />
-          </div>
-          <div>
-            <h1 className="text-xl font-bold text-white tracking-tight">
-              Balqen
-            </h1>
-            <p className="text-xs font-medium text-slate-400">Next-Gen Financial Intelligence</p>
-          </div>
-        </div>
-
-        {/* Feature Highlights */}
-        <div className="relative z-10 max-w-lg space-y-8 my-auto">
-          <div>
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-brand-500/10 text-brand-400 border border-brand-500/20 mb-4">
-              <ShieldCheck className="w-3.5 h-3.5" /> 256-Bit Encrypted Platform
-            </span>
-            <h2 className="text-3xl font-extrabold text-white leading-tight tracking-tight">
-              Master Your Money with Precision & Confidence
-            </h2>
-            <p className="mt-3 text-slate-400 text-sm leading-relaxed">
-              Track net worth across multi-currency accounts, automate debt settlement schedules, and visualize cashflow trends with real-time analytics.
-            </p>
-          </div>
-
-          {/* Quick Metrics Card Grid */}
-          <div className="grid grid-cols-2 gap-4">
-            <div className="p-4 rounded-2xl bg-slate-900/60 border border-slate-800 backdrop-blur-sm">
-              <div className="flex items-center gap-2 text-emerald-400 text-xs font-semibold mb-1">
-                <TrendingUp className="w-4 h-4" /> Real-time Analytics
-              </div>
-              <p className="text-xs text-slate-400">Live transaction categorization & insights</p>
-            </div>
-            <div className="p-4 rounded-2xl bg-slate-900/60 border border-slate-800 backdrop-blur-sm">
-              <div className="flex items-center gap-2 text-brand-400 text-xs font-semibold mb-1">
-                <PieChart className="w-4 h-4" /> Multi-Account Hub
-              </div>
-              <p className="text-xs text-slate-400">Consolidated banking & loan portfolios</p>
-            </div>
-          </div>
-        </div>
-
-        {/* Footer info */}
-        <div className="relative z-10 text-xs text-slate-500 flex items-center justify-between border-t border-slate-800/80 pt-4">
-          <span>© 2026 Balqen Inc.</span>
-          <div className="flex gap-4">
-            <span className="hover:text-slate-400 cursor-pointer">Privacy Policy</span>
-            <span className="hover:text-slate-400 cursor-pointer">Terms of Service</span>
-          </div>
-        </div>
-      </div>
+      <AuthShowcase
+        title="Every taka, accounted for."
+        subtitle="Balances, spending, loans and the people you lend to — in one calm ledger."
+        points={['Cash, bank and mobile wallets in one place', 'Loans with due dates and repayments', 'Reports and printable vouchers']}
+      />
 
       {/* Right Column - Login Form */}
       <div className="flex-1 flex flex-col justify-between p-6 sm:p-12 lg:p-16 max-w-xl mx-auto w-full">
         {/* Top Header Row with Theme Toggle */}
         <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2 lg:hidden">
-            <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-brand-600 to-emerald-400 flex items-center justify-center text-white">
-              <TrendingUp size={18} strokeWidth={2.5} />
-            </div>
-            <span className="font-bold text-slate-900 dark:text-white">Balqen</span>
+          <div className="lg:hidden">
+            <BrandMark size="sm" />
           </div>
           <div className="ml-auto">
             <ThemeToggle />
@@ -182,11 +127,11 @@ export default function LoginPage() {
         {/* Form Container */}
         <div className="my-auto py-8">
           <div className="mb-8">
-            <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+            <h2 className="text-[28px] sm:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight">
               Welcome back
             </h2>
             <p className="text-slate-500 dark:text-slate-400 text-xs sm:text-sm mt-1">
-              Please enter your credentials to access your financial dashboard.
+              Sign in to pick up where you left off.
             </p>
           </div>
 
@@ -259,7 +204,7 @@ export default function LoginPage() {
             <div>
               <label className="label">Email Address</label>
               <div className="relative">
-                <Mail className="absolute left-3.5 top-3 w-4 h-4 text-slate-400 pointer-events-none" />
+                <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" />
                 <input
                   type="email"
                   className="input pl-10"
@@ -284,7 +229,7 @@ export default function LoginPage() {
                 </Link>
               </div>
               <div className="relative">
-                <Lock className="absolute left-3.5 top-3 w-4 h-4 text-slate-400 pointer-events-none" />
+                <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" />
                 <input
                   type={showPassword ? 'text' : 'password'}
                   className="input pl-10 pr-10"
@@ -297,7 +242,7 @@ export default function LoginPage() {
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3.5 top-3 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
+                  className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
                 >
                   {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
                 </button>
@@ -306,17 +251,17 @@ export default function LoginPage() {
 
             <button
               type="submit"
-              className="btn-primary w-full py-3 text-sm font-semibold shadow-lg shadow-brand-500/20"
+              className="btn-ink w-full py-3 text-sm"
               disabled={loading || lockoutTimer > 0}
             >
               {loading ? (
                 <div className="flex items-center gap-2">
-                  <div className="w-4 h-4 rounded-full border-2 border-white border-t-transparent animate-spin" />
-                  <span>Authenticating...</span>
+                  <div className="w-4 h-4 rounded-full border-2 border-current border-t-transparent animate-spin" />
+                  <span>Signing in…</span>
                 </div>
               ) : (
                 <div className="flex items-center justify-center gap-2">
-                  <span>Sign In to Portal</span>
+                  <span>Sign in</span>
                   <ArrowRight size={16} />
                 </div>
               )}
@@ -324,7 +269,7 @@ export default function LoginPage() {
           </form>
 
           {/* Registration Footer Prompt */}
-          <div className="mt-8 text-center pt-6 border-t border-slate-100 dark:border-slate-800/80">
+          <div className="mt-8 text-center pt-6 border-t border-line">
             <p className="text-xs text-slate-500 dark:text-slate-400">
               Don't have an account yet?{' '}
               <Link to="/register" className="font-bold text-brand-600 dark:text-brand-400 hover:underline">
@@ -335,7 +280,7 @@ export default function LoginPage() {
         </div>
 
         <div className="text-center text-[11px] text-slate-400 dark:text-slate-600">
-          Protected by enterprise security & 2FA support.
+          Too many failed attempts lock sign-in for a few minutes.
         </div>
       </div>
     </div>

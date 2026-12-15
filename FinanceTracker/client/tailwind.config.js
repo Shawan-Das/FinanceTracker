@@ -12,7 +12,7 @@ export default {
     extend: {
       colors: {
         canvas: token('canvas'),   // page background
-        panel: token('panel'),     // sidebar, header, bottom nav
+        panel: token('panel'),     // header, bottom sheets
         surface: token('surface'), // cards, modals, popovers
         subtle: token('subtle'),   // inset areas, segmented tracks, table heads
         hover: token('hover'),     // hover fill for ghost controls
@@ -20,31 +20,66 @@ export default {
           DEFAULT: token('line'),        // hairline borders
           strong: token('line-strong'),  // input borders, emphasized dividers
         },
+        // Ink: the near-black used for the sidebar, hero cards and the mobile
+        // tab bar. Same in both themes so the app keeps one identity.
+        ink: {
+          DEFAULT: '#111114',
+          soft: '#1a1a1f',
+          line: '#2a2a31',
+          muted: '#8b8b96',
+        },
+        // Accent: a lime highlight used sparingly on ink surfaces (active nav,
+        // hero call-to-action, score ring). Never as body text on white.
+        accent: {
+          DEFAULT: '#c8f169',
+          strong: '#b4e346',
+          fg: '#18210a',
+        },
+        // Graphite neutral. Replaces Tailwind's blue-leaning slate so every
+        // page's existing `slate-*` classes pick up the new look.
+        slate: {
+          50: '#f7f7f6',
+          100: '#efefed',
+          200: '#e4e4e1',
+          300: '#cfcfcb',
+          400: '#9e9ea6',
+          500: '#6f6f7a',
+          600: '#53535d',
+          700: '#3e3e46',
+          800: '#28282e',
+          900: '#18181c',
+          950: '#0c0c0f',
+        },
+        // Iris violet brand.
         brand: {
-          50: '#eef2ff',
-          100: '#e0e7ff',
-          200: '#c7d2fe',
-          300: '#a5b4fc',
-          400: '#818cf8',
-          500: '#6366f1',
-          600: '#4f46e5',
-          700: '#4338ca',
-          800: '#3730a3',
-          900: '#312e81',
-          950: '#1e1b4b',
+          50: '#f4f1ff',
+          100: '#ebe5ff',
+          200: '#d9ceff',
+          300: '#bda7ff',
+          400: '#9d7bff',
+          500: '#7f55f6',
+          600: '#6c3ce9',
+          700: '#5a2ccb',
+          800: '#4a25a5',
+          900: '#3d2185',
+          950: '#24124f',
         },
       },
       fontFamily: {
-        sans: ['Inter', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+        sans: ['"Plus Jakarta Sans"', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+      },
+      borderRadius: {
+        '4xl': '1.75rem',
       },
       boxShadow: {
         // Tailwind v4 names used across the codebase; v3 lacks them.
-        '2xs': '0 1px rgb(15 23 42 / 0.04)',
-        xs: '0 1px 2px 0 rgb(15 23 42 / 0.05)',
-        card: '0 1px 2px 0 rgb(15 23 42 / 0.04), 0 1px 3px 0 rgb(15 23 42 / 0.04)',
-        'card-hover': '0 4px 12px -2px rgb(15 23 42 / 0.08), 0 2px 4px -2px rgb(15 23 42 / 0.04)',
+        '2xs': '0 1px rgb(17 17 20 / 0.04)',
+        xs: '0 1px 2px 0 rgb(17 17 20 / 0.05)',
+        card: '0 1px 2px 0 rgb(17 17 20 / 0.03), 0 2px 8px -2px rgb(17 17 20 / 0.04)',
+        'card-hover': '0 10px 30px -12px rgb(17 17 20 / 0.14), 0 2px 6px -2px rgb(17 17 20 / 0.05)',
         glass: '0 8px 32px 0 rgba(0, 0, 0, 0.08)',
         'glass-dark': '0 8px 32px 0 rgba(0, 0, 0, 0.37)',
+        float: '0 18px 40px -12px rgb(17 17 20 / 0.35)',
       },
       spacing: {
         'safe-b': 'env(safe-area-inset-bottom)',

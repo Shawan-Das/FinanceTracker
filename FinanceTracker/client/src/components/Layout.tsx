@@ -13,7 +13,7 @@ import {
   LogOut,
   Menu,
   X,
-  TrendingUp,
+  Sparkles,
   Search,
   Plus,
   Bell,
@@ -82,11 +82,11 @@ const moreItems: NavItem[] = [
 const isPathActive = (pathname: string, to: string) =>
   to === '/' ? pathname === '/' : pathname.startsWith(to);
 
-function CountBadge({ count, tone }: { count: number; tone: 'rose' | 'slate' }) {
+function CountBadge({ count, tone }: { count: number; tone: 'rose' | 'muted' }) {
   if (count <= 0) return null;
   const tones = {
     rose: 'bg-rose-500 text-white',
-    slate: 'bg-slate-200 text-slate-700 dark:bg-slate-700 dark:text-slate-200',
+    muted: 'bg-white/10 text-slate-200',
   };
   return (
     <span
@@ -103,10 +103,8 @@ function BottomTab({ to, icon: Icon, label, end }: NavItem & { end?: boolean }) 
       to={to}
       end={end}
       className={({ isActive }) =>
-        `flex flex-col items-center justify-center gap-0.5 h-full text-[11px] font-medium transition-colors ${
-          isActive
-            ? 'text-brand-600 dark:text-brand-400'
-            : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
+        `relative flex flex-col items-center justify-center gap-1 h-full text-[10.5px] font-medium transition-colors ${
+          isActive ? 'text-white' : 'text-ink-muted hover:text-slate-200'
         }`
       }
     >
@@ -114,6 +112,7 @@ function BottomTab({ to, icon: Icon, label, end }: NavItem & { end?: boolean }) 
         <>
           <Icon size={20} strokeWidth={isActive ? 2.4 : 2} />
           <span className={isActive ? 'font-semibold' : ''}>{label}</span>
+          {isActive && <span className="absolute top-1.5 w-1 h-1 rounded-full bg-accent" aria-hidden="true" />}
         </>
       )}
     </NavLink>
@@ -158,7 +157,7 @@ export default function Layout() {
 
   const badgeFor = (to: string) => {
     if (to === '/loans') return <CountBadge count={overdueCount} tone="rose" />;
-    if (to === '/trash') return <CountBadge count={trashTotal} tone="slate" />;
+    if (to === '/trash') return <CountBadge count={trashTotal} tone="muted" />;
     return null;
   };
 
@@ -211,40 +210,42 @@ export default function Layout() {
     navigate('/login');
   };
 
-  const today = new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
+const today = new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
+  const initial = user?.full_name?.charAt(0)?.toUpperCase() || 'U';
 
   return (
     <div className="min-h-screen flex bg-canvas text-slate-900 dark:text-slate-100">
       {/* Mobile sidebar backdrop */}
       {sidebarOpen && (
         <div
-          className="fixed inset-0 bg-slate-950/50 backdrop-blur-sm z-[55] lg:hidden animate-in fade-in"
+          className="fixed inset-0 bg-slate-950/60 backdrop-blur-sm z-[55] lg:hidden animate-in fade-in"
           onClick={() => setSidebarOpen(false)}
           aria-hidden="true"
         />
       )}
 
-      {/* ─── Sidebar ─── */}
+      {/* ─── Sidebar: a floating ink panel on desktop, a drawer on mobile ─── */}
       <aside
-        className={`fixed lg:sticky top-0 left-0 z-[60] h-screen w-64 shrink-0 bg-panel border-r border-line
+        className={`fixed lg:sticky top-0 lg:top-3 left-0 z-[60] h-screen lg:h-[calc(100vh-1.5rem)] w-[17rem] lg:w-64 shrink-0
+                    lg:ml-3 lg:rounded-4xl bg-ink text-slate-300 border-r lg:border border-ink-line
                     flex flex-col transition-transform duration-300 ease-out lg:translate-x-0
                     ${sidebarOpen ? 'translate-x-0 shadow-2xl' : '-translate-x-full'}`}
         aria-label="Main navigation"
       >
         {/* Brand */}
-        <div className="h-16 px-5 flex items-center justify-between border-b border-line shrink-0">
-          <NavLink to="/" className="flex items-center gap-2.5 rounded-lg">
-            <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-brand-500 to-brand-700 flex items-center justify-center text-white shadow-sm shadow-brand-600/30">
-              <TrendingUp size={17} strokeWidth={2.5} />
+        <div className="h-[4.5rem] px-5 flex items-center justify-between shrink-0">
+          <NavLink to="/" className="flex items-center gap-2.5 rounded-xl">
+            <div className="w-9 h-9 rounded-xl bg-accent text-accent-fg flex items-center justify-center">
+              <Sparkles size={18} strokeWidth={2.4} />
             </div>
             <div className="leading-none">
-              <p className="text-[15px] font-bold tracking-tight text-slate-900 dark:text-white">Balqen</p>
-              <p className="mt-1 text-[11px] font-medium text-slate-500">Finance &amp; Ledger</p>
+              <p className="text-base font-extrabold tracking-tight text-white">Balqen</p>
+              <p className="mt-1 text-[11px] font-medium text-ink-muted">Finance &amp; Ledger</p>
             </div>
           </NavLink>
           <button
             onClick={() => setSidebarOpen(false)}
-            className="lg:hidden icon-btn w-8 h-8"
+            className="lg:hidden inline-flex items-center justify-center w-8 h-8 rounded-full text-ink-muted hover:text-white hover:bg-white/10"
             aria-label="Close menu"
           >
             <X size={18} />
@@ -252,10 +253,10 @@ export default function Layout() {
         </div>
 
         {/* Nav */}
-        <nav className="flex-1 overflow-y-auto scrollbar-none px-3 py-4 space-y-5">
+        <nav className="flex-1 overflow-y-auto scrollbar-none px-3 pb-4 pt-1 space-y-5">
           {navGroups.map((group) => (
             <div key={group.title}>
-              <p className="px-3 mb-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+              <p className="px-3 mb-1.5 text-[10.5px] font-semibold uppercase tracking-[0.1em] text-ink-muted/70">
                 {group.title}
               </p>
               <div className="space-y-0.5">
@@ -265,22 +266,19 @@ export default function Layout() {
                     to={to}
                     end={to === '/'}
                     className={({ isActive }) =>
-                      `relative flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
+                      `flex items-center gap-3 px-3 py-2.5 rounded-2xl text-sm font-medium transition-colors ${
                         isActive
-                          ? 'bg-brand-50 text-brand-700 dark:bg-brand-500/10 dark:text-brand-300'
-                          : 'text-slate-600 hover:bg-hover hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100'
+                          ? 'bg-white/[0.08] text-white'
+                          : 'text-slate-400 hover:bg-white/[0.05] hover:text-white'
                       }`
                     }
                   >
                     {({ isActive }) => (
                       <>
-                        {isActive && (
-                          <span className="absolute -left-3 top-1.5 bottom-1.5 w-1 rounded-r-full bg-brand-600 dark:bg-brand-400" />
-                        )}
                         <Icon
                           size={18}
-                          strokeWidth={isActive ? 2.25 : 2}
-                          className={isActive ? 'text-brand-600 dark:text-brand-400' : 'text-slate-400 dark:text-slate-500'}
+                          strokeWidth={isActive ? 2.3 : 2}
+                          className={isActive ? 'text-accent' : 'text-ink-muted'}
                         />
                         <span className="flex-1">{label}</span>
                         {badgeFor(to)}
@@ -293,19 +291,30 @@ export default function Layout() {
           ))}
         </nav>
 
+        {/* Quick capture */}
+        <div className="px-3 shrink-0">
+          <div className="rounded-3xl bg-ink-soft border border-ink-line p-4">
+            <p className="text-sm font-semibold text-white">Log as you spend</p>
+            <p className="mt-1 text-xs text-ink-muted leading-relaxed">
+              Press <kbd className="px-1.5 py-px rounded-md bg-white/10 text-slate-200 text-[11px] font-semibold">N</kbd> anywhere for a new entry.
+            </p>
+            <button onClick={() => setQuickAddOpen(true)} className="btn-accent w-full mt-3 py-2 text-xs">
+              <Plus size={15} strokeWidth={2.6} /> New entry
+            </button>
+          </div>
+        </div>
+
         {/* User */}
-        <div className="p-3 border-t border-line shrink-0">
-          <div className="flex items-center gap-3 p-2 rounded-xl">
-            <div className="w-9 h-9 rounded-full bg-gradient-to-br from-brand-500 to-brand-700 flex items-center justify-center text-white font-semibold text-sm shrink-0">
-              {user?.full_name?.charAt(0)?.toUpperCase() || 'U'}
-            </div>
+        <div className="p-3 shrink-0">
+          <div className="flex items-center gap-3 p-2 rounded-2xl">
+            <div className="avatar w-9 h-9 bg-brand-500 text-white text-sm">{initial}</div>
             <div className="flex-1 min-w-0">
-              <p className="text-sm font-semibold text-slate-900 dark:text-slate-100 truncate">{user?.full_name || 'User'}</p>
-              <p className="text-xs text-slate-500 dark:text-slate-400 truncate">{user?.email}</p>
+              <p className="text-sm font-semibold text-white truncate">{user?.full_name || 'User'}</p>
+              <p className="text-xs text-ink-muted truncate">{user?.email}</p>
             </div>
             <button
               onClick={handleLogout}
-              className="icon-btn w-8 h-8 hover:!text-rose-600 hover:!bg-rose-50 dark:hover:!bg-rose-500/10 dark:hover:!text-rose-400"
+              className="inline-flex items-center justify-center w-8 h-8 rounded-full text-ink-muted hover:text-rose-400 hover:bg-rose-500/10 transition-colors"
               title="Sign out"
               aria-label="Sign out"
             >
@@ -317,20 +326,20 @@ export default function Layout() {
 
       {/* ─── Main column ─── */}
       <div className="flex-1 flex flex-col min-w-0 min-h-screen">
-        <header className="sticky top-0 z-30 h-16 bg-panel/80 backdrop-blur-md border-b border-line px-3 sm:px-6 flex items-center justify-between gap-3">
+        <header className="sticky top-0 z-30 h-16 lg:h-[4.5rem] bg-canvas/85 backdrop-blur-md px-3.5 sm:px-6 lg:px-8 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2 min-w-0">
             <button
               onClick={() => setSidebarOpen(true)}
-              className="lg:hidden icon-btn"
+              className="lg:hidden icon-btn bg-surface border border-line"
               aria-label="Open menu"
             >
-              <Menu size={20} />
+              <Menu size={19} />
             </button>
-            <div className="min-w-0">
-              <h1 className="text-base sm:text-lg font-bold tracking-tight text-slate-900 dark:text-white truncate leading-tight">
+            <div className="min-w-0 ml-1 lg:ml-0">
+              <p className="hidden sm:block eyebrow leading-tight">{today}</p>
+              <h1 className="text-lg sm:text-[22px] font-extrabold tracking-tight text-slate-900 dark:text-white truncate leading-tight">
                 {pageTitle}
               </h1>
-              <p className="hidden sm:block text-xs text-slate-500 dark:text-slate-400 leading-tight">{today}</p>
             </div>
           </div>
 
@@ -338,11 +347,11 @@ export default function Layout() {
             {/* Search (md+) */}
             <button
               onClick={() => setSearchOpen(true)}
-              className="hidden md:flex items-center gap-2 w-52 lg:w-72 h-9 pl-3 pr-1.5 mr-1 text-sm bg-subtle border border-line rounded-xl text-slate-500 hover:border-line-strong transition-colors text-left"
+              className="hidden md:flex items-center gap-2 w-52 lg:w-72 h-10 pl-4 pr-1.5 mr-1 text-sm bg-surface border border-line rounded-full text-slate-500 hover:border-line-strong transition-colors text-left"
             >
               <Search className="w-4 h-4 shrink-0" />
-              <span className="flex-1 truncate">Search…</span>
-              <kbd className="hidden lg:inline-flex items-center text-[11px] font-medium text-slate-500 bg-surface border border-line px-1.5 py-0.5 rounded-md">
+              <span className="flex-1 truncate">Search anything…</span>
+              <kbd className="hidden lg:inline-flex items-center text-[11px] font-semibold text-slate-500 bg-subtle border border-line px-2 py-1 rounded-full">
                 Ctrl K
               </kbd>
             </button>
@@ -361,7 +370,7 @@ export default function Layout() {
             >
               <Bell size={18} />
               {overdueCount > 0 && (
-                <span className="absolute top-1 right-1 min-w-[1rem] h-4 px-1 rounded-full bg-rose-500 text-white text-[10px] font-bold flex items-center justify-center ring-2 ring-panel">
+                <span className="absolute top-0.5 right-0.5 min-w-[1rem] h-4 px-1 rounded-full bg-rose-500 text-white text-[10px] font-bold flex items-center justify-center ring-2 ring-canvas">
                   {overdueCount > 9 ? '9+' : overdueCount}
                 </span>
               )}
@@ -381,7 +390,7 @@ export default function Layout() {
             {/* Quick add (sm+; mobile uses the tab bar button) */}
             <button
               onClick={() => setQuickAddOpen(true)}
-              className="hidden sm:inline-flex btn-primary h-9 px-3.5 ml-1.5"
+              className="hidden sm:inline-flex btn-ink h-10 px-4 ml-1.5"
               title="New transaction (N)"
             >
               <Plus size={16} strokeWidth={2.5} />
@@ -390,7 +399,7 @@ export default function Layout() {
           </div>
         </header>
 
-        <main className="flex-1 w-full max-w-7xl mx-auto p-3.5 sm:p-6 lg:p-8 pb-[calc(6rem+env(safe-area-inset-bottom))] lg:pb-8">
+        <main className="flex-1 w-full max-w-[1400px] mx-auto px-3.5 pt-2 sm:px-6 lg:px-8 pb-[calc(7.5rem+env(safe-area-inset-bottom))] lg:pb-10">
           <Outlet />
         </main>
       </div>
@@ -399,16 +408,16 @@ export default function Layout() {
       {moreSheetOpen && (
         <>
           <div
-            className="lg:hidden fixed inset-0 z-[35] bg-slate-950/50 backdrop-blur-sm animate-in fade-in"
+            className="lg:hidden fixed inset-0 z-[35] bg-slate-950/60 backdrop-blur-sm animate-in fade-in"
             onClick={() => setMoreSheetOpen(false)}
             aria-hidden="true"
           />
           <div
-            className="lg:hidden fixed inset-x-0 bottom-0 z-[38] bg-surface border-t border-line rounded-t-3xl shadow-2xl px-4 pt-3 pb-[calc(5rem+env(safe-area-inset-bottom))] animate-in slide-in-from-bottom duration-300"
+            className="lg:hidden fixed inset-x-0 bottom-0 z-[38] bg-surface border-t border-line rounded-t-4xl shadow-2xl px-4 pt-3 pb-[calc(6.5rem+env(safe-area-inset-bottom))] animate-in slide-in-from-bottom duration-300"
             role="dialog"
             aria-label="More pages"
           >
-            <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-slate-300 dark:bg-slate-700" />
+            <div className="mx-auto mb-4 h-1 w-10 rounded-full bg-slate-300 dark:bg-slate-700" />
             <div className="grid grid-cols-3 gap-2">
               {moreItems.map(({ to, icon: Icon, label }) => (
                 <NavLink
@@ -416,9 +425,9 @@ export default function Layout() {
                   to={to}
                   onClick={() => setMoreSheetOpen(false)}
                   className={({ isActive }) =>
-                    `relative flex flex-col items-center gap-2 py-4 rounded-2xl text-xs font-medium transition-colors ${
+                    `relative flex flex-col items-center gap-2 py-4 rounded-3xl text-xs font-semibold transition-colors ${
                       isActive
-                        ? 'bg-brand-50 text-brand-700 dark:bg-brand-500/10 dark:text-brand-300'
+                        ? 'bg-ink text-white dark:bg-white dark:text-ink'
                         : 'bg-subtle text-slate-600 dark:text-slate-300 active:bg-hover'
                     }`
                   }
@@ -431,8 +440,8 @@ export default function Layout() {
                     </span>
                   )}
                   {to === '/trash' && trashTotal > 0 && (
-                    <span className="absolute top-2 right-2">
-                      <CountBadge count={trashTotal} tone="slate" />
+                    <span className="absolute top-2 right-2 min-w-[1.25rem] h-5 px-1.5 inline-flex items-center justify-center rounded-full text-[11px] font-semibold bg-slate-200 text-slate-700 dark:bg-slate-700 dark:text-slate-200">
+                      {trashTotal > 99 ? '99+' : trashTotal}
                     </span>
                   )}
                 </NavLink>
@@ -442,9 +451,9 @@ export default function Layout() {
         </>
       )}
 
-      {/* ─── Mobile tab bar ─── */}
+      {/* ─── Mobile tab bar: floating ink pill ─── */}
       <nav
-        className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-panel/95 backdrop-blur-md border-t border-line pb-safe-b"
+        className="lg:hidden fixed inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-40 rounded-[1.6rem] bg-ink/95 backdrop-blur-md border border-ink-line shadow-float"
         aria-label="Primary"
       >
         <div className="grid grid-cols-5 h-16">
@@ -453,24 +462,27 @@ export default function Layout() {
           <div className="flex items-center justify-center">
             <button
               onClick={() => setQuickAddOpen(true)}
-              className="w-12 h-12 -mt-5 rounded-2xl bg-brand-600 text-white flex items-center justify-center shadow-lg shadow-brand-600/40 ring-4 ring-canvas active:scale-95 transition-transform"
+              className="w-12 h-12 rounded-full bg-accent text-accent-fg flex items-center justify-center active:scale-95 transition-transform"
               aria-label="New transaction"
             >
-              <Plus size={24} strokeWidth={2.5} />
+              <Plus size={24} strokeWidth={2.6} />
             </button>
           </div>
           <BottomTab to="/reports" icon={BarChart3} label="Reports" />
           <button
             onClick={() => setMoreSheetOpen((o) => !o)}
-            className={`relative flex flex-col items-center justify-center gap-0.5 h-full text-[11px] font-medium transition-colors ${
-              moreActive || moreSheetOpen ? 'text-brand-600 dark:text-brand-400' : 'text-slate-500 dark:text-slate-400'
+            className={`relative flex flex-col items-center justify-center gap-1 h-full text-[10.5px] font-medium transition-colors ${
+              moreActive || moreSheetOpen ? 'text-white' : 'text-ink-muted'
             }`}
             aria-expanded={moreSheetOpen}
           >
             {moreSheetOpen ? <X size={20} /> : <MoreHorizontal size={20} />}
             <span className={moreActive ? 'font-semibold' : ''}>More</span>
+            {moreActive && !moreSheetOpen && (
+              <span className="absolute top-1.5 w-1 h-1 rounded-full bg-accent" aria-hidden="true" />
+            )}
             {overdueCount > 0 && !moreSheetOpen && (
-              <span className="absolute top-2.5 right-[calc(50%-14px)] w-2 h-2 rounded-full bg-rose-500 ring-2 ring-panel" />
+              <span className="absolute top-3 right-[calc(50%-14px)] w-2 h-2 rounded-full bg-rose-500 ring-2 ring-ink" />
             )}
           </button>
         </div>

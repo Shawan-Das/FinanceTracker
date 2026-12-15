@@ -3,7 +3,8 @@ import { Link, useLocation } from 'react-router-dom';
 import { authApi } from '../api/client';
 import toast from 'react-hot-toast';
 import ThemeToggle from '../components/ThemeToggle';
-import { Lock, ArrowLeft, CheckCircle2, TrendingUp, KeyRound, Eye, EyeOff } from 'lucide-react';
+import BrandMark from '../components/BrandMark';
+import { Lock, ArrowLeft, CheckCircle2, KeyRound, Eye, EyeOff } from 'lucide-react';
 
 export default function ResetPasswordPage() {
   const location = useLocation();
@@ -48,16 +49,11 @@ export default function ResetPasswordPage() {
     <div className="min-h-screen flex items-center justify-center bg-canvas text-slate-900 dark:text-slate-100 p-4 transition-colors duration-200">
       <div className="w-full max-w-md">
         <div className="flex items-center justify-between mb-8">
-          <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-brand-600 to-emerald-400 flex items-center justify-center text-white shadow-md">
-              <TrendingUp size={20} strokeWidth={2.5} />
-            </div>
-            <span className="font-bold text-lg text-slate-900 dark:text-white">Balqen</span>
-          </div>
+          <BrandMark />
           <ThemeToggle />
         </div>
 
-        <div className="card p-6 sm:p-8 shadow-xl">
+        <div className="card p-6 sm:p-8">
           {success ? (
             <div className="text-center space-y-4">
               <div className="w-14 h-14 rounded-2xl bg-emerald-100 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mx-auto shadow-sm">

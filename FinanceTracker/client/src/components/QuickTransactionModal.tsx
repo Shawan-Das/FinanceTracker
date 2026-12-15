@@ -233,7 +233,7 @@ export default function QuickTransactionModal({ isOpen, onClose, preset }: Quick
       <form onSubmit={handleSubmit} className="space-y-4">
         {/* Preset Badge Header OR blank type selector */}
         {preset ? (
-          <div className="p-3.5 rounded-2xl bg-gradient-to-r from-slate-50 to-brand-50/40 dark:from-slate-900/60 dark:to-brand-950/30 border border-slate-200/80 dark:border-slate-800 flex items-center justify-between">
+          <div className="p-3.5 rounded-2xl bg-subtle border border-line flex items-center justify-between">
             <div className="flex items-center gap-3">
               <div className="text-2xl w-10 h-10 rounded-xl bg-white dark:bg-slate-800 flex items-center justify-center shadow-sm">
                 {preset.icon}

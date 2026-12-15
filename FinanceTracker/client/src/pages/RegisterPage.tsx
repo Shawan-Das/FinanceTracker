@@ -4,7 +4,9 @@ import { useAuth } from '../contexts/AuthContext';
 import { authApi } from '../api/client';
 import toast from 'react-hot-toast';
 import ThemeToggle from '../components/ThemeToggle';
-import { Mail, Lock, User, Eye, EyeOff, TrendingUp, ShieldCheck, CheckCircle2, ArrowRight, ArrowLeft } from 'lucide-react';
+import {Mail, Lock, User, Eye, EyeOff, ArrowRight, ArrowLeft} from 'lucide-react';
+import AuthShowcase from '../components/AuthShowcase';
+import BrandMark from '../components/BrandMark';
 
 type Step = 'register' | 'verify';
 
@@ -110,59 +112,17 @@ export default function RegisterPage() {
 
   return (
     <div className="min-h-screen lg:h-screen lg:overflow-hidden flex bg-canvas text-slate-900 dark:text-slate-100 transition-colors duration-200">
-      {/* Left Column Hero (Desktop) */}
-      <div className="hidden lg:flex flex-1 relative bg-gradient-to-br from-slate-900 via-slate-950 to-brand-950 p-8 xl:p-12 flex-col justify-between overflow-hidden border-r border-slate-800">
-        <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-brand-500/20 rounded-full blur-3xl pointer-events-none" />
-
-        <div className="relative z-10 flex items-center gap-3">
-          <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-brand-500 to-emerald-400 flex items-center justify-center text-white shadow-lg shadow-brand-500/30">
-            <TrendingUp size={22} strokeWidth={2.5} />
-          </div>
-          <div>
-            <h1 className="text-xl font-bold text-white tracking-tight">
-              Balqen
-            </h1>
-            <p className="text-xs font-medium text-slate-400">Next-Gen Financial Intelligence</p>
-          </div>
-        </div>
-
-        <div className="relative z-10 max-w-lg space-y-5 my-auto">
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-            <ShieldCheck className="w-3.5 h-3.5" /> Start Your Financial Journey
-          </span>
-          <h2 className="text-2xl xl:text-3xl font-extrabold text-white leading-tight">
-            Join Thousands Building Wealth Smarter
-          </h2>
-
-          <div className="space-y-2.5 pt-1">
-            {[
-              'Unified multi-currency account management',
-              'Automated monthly budget cap notifications',
-              'Debt & loan repayment amortization tools',
-              'Export-ready CSV & PDF financial reports',
-            ].map((text, i) => (
-              <div key={i} className="flex items-center gap-3 text-xs xl:text-sm text-slate-300">
-                <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
-                <span>{text}</span>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        <div className="relative z-10 text-xs text-slate-500 flex items-center justify-between border-t border-slate-800/80 pt-3">
-          <span>© 2026 Balqen Inc.</span>
-          <span>Bank-grade 256-bit encryption</span>
-        </div>
-      </div>
+      <AuthShowcase
+        title="Start a ledger you'll actually keep."
+        subtitle="Set up your accounts in a minute, then log entries in one tap."
+        points={['Smart shortcuts learned from your habits', 'Track who owes you, and who you owe', 'Export-ready CSV and PDF reports']}
+      />
 
       {/* Right Column Form */}
       <div className="flex-1 flex flex-col justify-between p-5 sm:p-8 lg:p-8 xl:p-10 max-w-lg mx-auto w-full overflow-y-auto">
         <div className="flex items-center justify-between shrink-0">
-          <div className="flex items-center gap-2 lg:hidden">
-            <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-brand-600 to-emerald-400 flex items-center justify-center text-white">
-              <TrendingUp size={18} strokeWidth={2.5} />
-            </div>
-            <span className="font-bold text-slate-900 dark:text-white">Balqen</span>
+          <div className="lg:hidden">
+            <BrandMark size="sm" />
           </div>
           <div className="ml-auto">
             <ThemeToggle />

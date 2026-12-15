@@ -19,22 +19,22 @@ const ACCOUNT_TYPE_CONFIG: Record<string, { label: string; icon: typeof Building
   BANK: {
     label: 'Bank Account',
     icon: Building2,
-    gradient: 'from-brand-600 to-indigo-700 text-white',
+    gradient: 'from-ink to-ink-soft text-white',
   },
   CASH: {
     label: 'Cash Reserve',
     icon: Banknote,
-    gradient: 'from-emerald-600 to-teal-700 text-white',
+    gradient: 'from-brand-700 to-brand-500 text-white',
   },
   MOBILE_WALLET: {
     label: 'Mobile Banking',
     icon: Smartphone,
-    gradient: 'from-purple-600 to-pink-600 text-white',
+    gradient: 'from-teal-800 to-teal-600 text-white',
   },
   OTHER: {
     label: 'Other Fund',
     icon: Wallet,
-    gradient: 'from-slate-700 to-slate-900 text-white',
+    gradient: 'from-slate-600 to-slate-800 text-white',
   },
 };
 
@@ -169,12 +169,12 @@ export default function AccountsPage() {
             return (
               <div
                 key={acc.account_id}
-                className="relative overflow-hidden rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-surface shadow-sm hover:shadow-md transition-all group flex flex-col justify-between"
+                className="relative overflow-hidden rounded-3xl border border-line bg-surface shadow-card hover:shadow-card-hover transition-all group flex flex-col justify-between"
               >
                 {/* Top Card Banner */}
-                <div className={`p-5 bg-gradient-to-r ${config.gradient} flex items-center justify-between`}>
+                <div className={`m-2 mb-0 p-4 rounded-[1.25rem] bg-gradient-to-br ${config.gradient} flex items-center justify-between`}>
                   <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-xl bg-white/10 backdrop-blur-md flex items-center justify-center border border-white/20">
+                    <div className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center border border-white/15">
                       <Icon size={20} className="text-white" />
                     </div>
                     <div>
@@ -186,14 +186,14 @@ export default function AccountsPage() {
                   <div className="flex items-center gap-1 opacity-90 group-hover:opacity-100 transition-opacity">
                     <button
                       onClick={() => openEdit(acc)}
-                      className="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white transition-colors"
+                      className="p-2 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors"
                       title="Edit Account"
                     >
                       <Edit size={14} />
                     </button>
                     <button
                       onClick={() => setDeletingAccount(acc)}
-                      className="p-1.5 rounded-lg bg-white/10 hover:bg-rose-500/40 text-white transition-colors"
+                      className="p-2 rounded-full bg-white/10 hover:bg-rose-500/40 text-white transition-colors"
                       title="Delete Account"
                     >
                       <Trash2 size={14} />

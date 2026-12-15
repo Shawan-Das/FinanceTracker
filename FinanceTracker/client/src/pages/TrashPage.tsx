@@ -673,7 +673,7 @@ export default function TrashPage() {
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex items-center gap-3 min-w-0">
-                      <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 text-white flex items-center justify-center font-bold text-sm shrink-0 shadow-xs">
+                      <div className="avatar w-10 h-10 bg-brand-50 text-brand-700 dark:bg-brand-500/10 dark:text-brand-300 font-bold text-sm">
                         {person.name.charAt(0).toUpperCase()}
                       </div>
                       <div className="min-w-0">
