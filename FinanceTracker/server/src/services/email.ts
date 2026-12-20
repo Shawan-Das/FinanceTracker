@@ -57,7 +57,7 @@ const formatLongDate = (date: string) =>
 
 // Brand palette (mirrors the web app's tokens)
 const C = {
-  canvas: '#f3f3ef',
+  canvas: '#e8e8e2',
   card: '#ffffff',
   line: '#e8e8e3',
   subtle: '#f6f6f3',

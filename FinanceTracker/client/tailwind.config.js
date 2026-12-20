@@ -75,8 +75,8 @@ export default {
         // Tailwind v4 names used across the codebase; v3 lacks them.
         '2xs': '0 1px rgb(17 17 20 / 0.04)',
         xs: '0 1px 2px 0 rgb(17 17 20 / 0.05)',
-        card: '0 1px 2px 0 rgb(17 17 20 / 0.03), 0 2px 8px -2px rgb(17 17 20 / 0.04)',
-        'card-hover': '0 10px 30px -12px rgb(17 17 20 / 0.14), 0 2px 6px -2px rgb(17 17 20 / 0.05)',
+        card: '0 1px 2px 0 rgb(17 17 20 / 0.05), 0 4px 14px -6px rgb(17 17 20 / 0.08)',
+        'card-hover': '0 12px 32px -12px rgb(17 17 20 / 0.18), 0 2px 6px -2px rgb(17 17 20 / 0.06)',
         glass: '0 8px 32px 0 rgba(0, 0, 0, 0.08)',
         'glass-dark': '0 8px 32px 0 rgba(0, 0, 0, 0.37)',
         float: '0 18px 40px -12px rgb(17 17 20 / 0.35)',
