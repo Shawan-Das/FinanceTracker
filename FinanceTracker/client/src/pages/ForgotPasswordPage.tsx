@@ -4,6 +4,7 @@ import { authApi } from '../api/client';
 import toast from 'react-hot-toast';
 import ThemeToggle from '../components/ThemeToggle';
 import BrandMark from '../components/BrandMark';
+import LegalLinks from '../components/LegalLinks';
 import { Mail, ArrowLeft, KeyRound, CheckCircle2 } from 'lucide-react';
 
 export default function ForgotPasswordPage() {
@@ -113,6 +114,7 @@ export default function ForgotPasswordPage() {
             </div>
           )}
         </div>
+        <LegalLinks className="mt-6" />
       </div>
     </div>
   );

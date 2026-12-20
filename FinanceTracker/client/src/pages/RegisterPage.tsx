@@ -7,6 +7,7 @@ import ThemeToggle from '../components/ThemeToggle';
 import {Mail, Lock, User, Eye, EyeOff, ArrowRight, ArrowLeft} from 'lucide-react';
 import AuthShowcase from '../components/AuthShowcase';
 import BrandMark from '../components/BrandMark';
+import LegalLinks from '../components/LegalLinks';
 
 type Step = 'register' | 'verify';
 
@@ -239,6 +240,13 @@ export default function RegisterPage() {
               >
                 {loading ? 'Creating Account...' : 'Continue to Verification'}
               </button>
+
+              <p className="text-[11px] leading-relaxed text-center text-slate-500 dark:text-slate-400">
+                By creating an account you agree to the{' '}
+                <Link to="/terms" className="font-semibold text-slate-700 dark:text-slate-200 underline underline-offset-2">Terms</Link>{' '}
+                and{' '}
+                <Link to="/privacy" className="font-semibold text-slate-700 dark:text-slate-200 underline underline-offset-2">Privacy Policy</Link>.
+              </p>
             </form>
           ) : (
             <form onSubmit={handleVerify} className="space-y-3">
@@ -292,9 +300,7 @@ export default function RegisterPage() {
           </div>
         </div>
 
-        <div className="text-center text-[10px] text-slate-400 dark:text-slate-600 pb-1">
-          Protected by enterprise security & 2FA support.
-        </div>
+        <LegalLinks className="pb-1" />
       </div>
     </div>
   );

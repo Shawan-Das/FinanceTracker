@@ -54,3 +54,21 @@ export const sensitiveLimiter = rateLimit({
     },
   },
 });
+
+/**
+ * Contact-form limiter: 5 messages per hour per IP.
+ * Keeps the public support endpoint from being used to flood the inbox.
+ */
+export const supportLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000, // 1 hour
+  max: 5,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: {
+    success: false,
+    error: {
+      code: 'RATE_LIMITED',
+      message: 'You have sent several messages already. Please wait an hour, or email us directly.',
+    },
+  },
+});

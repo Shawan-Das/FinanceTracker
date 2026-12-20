@@ -7,6 +7,7 @@ import ThemeToggle from '../components/ThemeToggle';
 import { Mail, Lock, Eye, EyeOff, ArrowRight, AlertCircle } from 'lucide-react';
 import AuthShowcase from '../components/AuthShowcase';
 import BrandMark from '../components/BrandMark';
+import LegalLinks from '../components/LegalLinks';
 
 export default function LoginPage() {
   const { login } = useAuth();
@@ -279,9 +280,7 @@ export default function LoginPage() {
           </div>
         </div>
 
-        <div className="text-center text-[11px] text-slate-400 dark:text-slate-600">
-          Too many failed attempts lock sign-in for a few minutes.
-        </div>
+        <LegalLinks />
       </div>
     </div>
   );

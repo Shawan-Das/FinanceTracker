@@ -20,6 +20,7 @@ import {
   MoreHorizontal,
   Keyboard,
   Trash2,
+  LifeBuoy,
   type LucideIcon,
 } from 'lucide-react';
 import { useState, useEffect } from 'react';
@@ -63,6 +64,7 @@ const navGroups: { title: string; items: NavItem[] }[] = [
     items: [
       { to: '/trash', icon: Trash2, label: 'Recycle Bin' },
       { to: '/settings', icon: Settings, label: 'Settings' },
+      { to: '/contact', icon: LifeBuoy, label: 'Help & support' },
     ],
   },
 ];
@@ -77,6 +79,7 @@ const moreItems: NavItem[] = [
   { to: '/categories', icon: Tag, label: 'Categories' },
   { to: '/trash', icon: Trash2, label: 'Recycle Bin' },
   { to: '/settings', icon: Settings, label: 'Settings' },
+  { to: '/contact', icon: LifeBuoy, label: 'Support' },
 ];
 
 const isPathActive = (pathname: string, to: string) =>

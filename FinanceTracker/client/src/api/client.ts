@@ -194,4 +194,11 @@ export const reportsApi = {
   financialPosition: () => api.get('/reports/financial-position'),
 };
 
+// Support API (public; attaches the account if signed in)
+export type SupportTopic = 'general' | 'bug' | 'account' | 'privacy' | 'feedback';
+export const supportApi = {
+  contact: (data: { name: string; email: string; topic: SupportTopic; message: string; website?: string }) =>
+    api.post('/support/contact', data),
+};
+
 export default api;

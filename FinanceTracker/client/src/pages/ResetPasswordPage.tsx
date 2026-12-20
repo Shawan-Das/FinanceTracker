@@ -4,6 +4,7 @@ import { authApi } from '../api/client';
 import toast from 'react-hot-toast';
 import ThemeToggle from '../components/ThemeToggle';
 import BrandMark from '../components/BrandMark';
+import LegalLinks from '../components/LegalLinks';
 import { Lock, ArrowLeft, CheckCircle2, KeyRound, Eye, EyeOff } from 'lucide-react';
 
 export default function ResetPasswordPage() {
@@ -167,6 +168,7 @@ export default function ResetPasswordPage() {
             </div>
           )}
         </div>
+        <LegalLinks className="mt-6" />
       </div>
     </div>
   );

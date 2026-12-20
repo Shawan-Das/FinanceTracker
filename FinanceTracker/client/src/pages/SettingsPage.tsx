@@ -3,7 +3,9 @@ import { useAuth } from '../contexts/AuthContext';
 import { useTheme, Theme } from '../contexts/ThemeContext';
 import { authApi } from '../api/client';
 import toast from 'react-hot-toast';
-import { User, Lock, Save, Sun, Moon, Monitor, ShieldCheck, KeyRound, Eye, EyeOff, Info } from 'lucide-react';
+import { User, Lock, Save, Sun, Moon, Monitor, ShieldCheck, KeyRound, Eye, EyeOff, Info, LifeBuoy, ScrollText, ChevronRight } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { SITE } from '../config/site';
 import { formatDateDMY } from '../utils/format';
 
 export default function SettingsPage() {
@@ -276,6 +278,36 @@ export default function SettingsPage() {
           </form>
         </div>
       )}
+
+      {/* Help & legal */}
+      <div className="card p-6 max-w-lg">
+        <h2 className="text-base font-bold text-slate-900 dark:text-slate-100">Help & legal</h2>
+        <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+          Questions, bug reports or account deletion: write to{' '}
+          <a href={`mailto:${SITE.supportEmail}`} className="font-semibold text-slate-700 dark:text-slate-200 underline underline-offset-2">
+            {SITE.supportEmail}
+          </a>
+        </p>
+        <div className="mt-4 divide-y divide-line">
+          {[
+            { to: '/contact', icon: LifeBuoy, title: 'Contact support', desc: 'Send us a message' },
+            { to: '/about', icon: Info, title: 'About Balqen', desc: 'What the app does and who builds it' },
+            { to: '/privacy', icon: ShieldCheck, title: 'Privacy Policy', desc: 'What we store and why' },
+            { to: '/terms', icon: ScrollText, title: 'Terms and Conditions', desc: 'The rules for using Balqen' },
+          ].map(({ to, icon: Icon, title, desc }) => (
+            <Link key={to} to={to} className="flex items-center gap-3 py-3 group">
+              <span className="avatar w-9 h-9 bg-subtle border border-line text-slate-600 dark:text-slate-300">
+                <Icon size={16} />
+              </span>
+              <span className="flex-1 min-w-0">
+                <span className="block text-sm font-semibold text-slate-900 dark:text-slate-100">{title}</span>
+                <span className="block text-xs text-slate-500 dark:text-slate-400">{desc}</span>
+              </span>
+              <ChevronRight size={16} className="text-slate-400 group-hover:translate-x-0.5 transition-transform" />
+            </Link>
+          ))}
+        </div>
+      </div>
     </div>
   );
 }

@@ -25,6 +25,7 @@ import loanRoutes from './routes/loans';
 import dashboardRoutes from './routes/dashboard';
 import reportRoutes from './routes/reports';
 import trashRoutes from './routes/trash';
+import supportRoutes from './routes/support';
 
 const app = express();
 const PORT = parseInt(process.env.PORT || '3001', 10);
@@ -89,6 +90,7 @@ app.use('/api/loans', apiLimiter, loanRoutes);
 app.use('/api/dashboard', apiLimiter, dashboardRoutes);
 app.use('/api/reports', apiLimiter, reportRoutes);
 app.use('/api/trash', apiLimiter, trashRoutes);
+app.use('/api/support', apiLimiter, supportRoutes);
 
 // =============================================================================
 // Health check
